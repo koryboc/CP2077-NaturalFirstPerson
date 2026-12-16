@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<bindings>
+	<context name="NaturalFirstPerson">
+		<action name="NaturalFirstPerson_FreeLook" map="NaturalFirstPerson_FreeLook_Button" />
+		<action name="NaturalFirstPerson_Toggle" map="NaturalFirstPerson_Toggle_Button" />
+	</context>
+
+	<context name="UIToggles" append="true">
+		<include name="NaturalFirstPerson" />
+	</context>
+
+	<mapping name="NaturalFirstPerson_FreeLook_Button" type="Button">
+		<button id="IK_Mouse4" overridableUI="naturalFirstPersonFreeLook" />
+	</mapping>
+	<mapping name="NaturalFirstPerson_Toggle_Button" type="Button">
+		<button id="IK_Delete" overridableUI="naturalFirstPersonToggle" />
+	</mapping>
+</bindings>

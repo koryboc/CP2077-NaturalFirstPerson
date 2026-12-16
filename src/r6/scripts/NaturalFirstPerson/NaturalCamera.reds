@@ -1,0 +1,205 @@
+module NaturalFirstPerson
+
+public class NaturalCamera {
+  private let mount: ref<NaturalCameraMount>;
+  private let body: ref<NaturalBodyView>;
+  private let freeLook: ref<NaturalFreeLook>;
+  private let headEngaged: Bool;
+  private let runShare: Float;
+  private let speed: Float;
+  private let lastPlayerPosition: Vector4;
+  private let hasPlayerPosition: Bool;
+
+  private static func WalkSpeed() -> Float = 2.0;
+  private static func RunSpeed() -> Float = 4.0;
+  private static func SpeedSmoothing() -> Float = 0.15;
+
+  public static func Create() -> ref<NaturalCamera> {
+    let camera = new NaturalCamera();
+    camera.mount = new NaturalCameraMount();
+    camera.body = new NaturalBodyView();
+    camera.freeLook = new NaturalFreeLook();
+    camera.body.Reset();
+    camera.freeLook.Reset();
+    return camera;
+  }
+
+  public func IsFreeLookEngaged() -> Bool {
+    return this.freeLook.IsEngaged();
+  }
+
+  public func IsFreeLookActive() -> Bool {
+    return this.freeLook.IsActive();
+  }
+
+  public func AddStatus(rows: ref<NaturalDebugRows>) -> Void {
+    rows.Flag("Camera bound", this.mount.IsBound());
+    rows.Flag("Camera owned", this.mount.IsOwned());
+    if this.mount.IsBound() {
+      rows.Angle("Engine pitch", this.mount.EnginePitch());
+      rows.Angle("Vertical FOV", this.mount.Fov());
+    }
+    rows.Flag("Head engaged", this.headEngaged);
+    rows.Add("Weight", FloatToStringPrec(this.body.Weight(), 2) + (this.body.IsFading() ? " (fading)" : ""));
+    if this.mount.IsBound() {
+      rows.Add("Engine eye (ahead / up)", this.EyeText(NaturalEngineEye.Offset(this.mount.EnginePitch(), this.mount.Fov())));
+    }
+    rows.Add("Speed", FloatToStringPrec(this.speed, 2) + " m/s");
+    rows.Add("Running", FloatToStringPrec(this.runShare, 2));
+    rows.Add("Free look", this.freeLook.StateName());
+    rows.Angle("Free look turn", this.freeLook.Turn());
+    rows.Angle("Free look pitch", this.freeLook.Pitch());
+  }
+
+  public func IsFreeLookPending() -> Bool {
+    return this.freeLook.IsPending();
+  }
+
+  public func RequestFreeLook() -> Void {
+    this.freeLook.SetPending(true);
+  }
+
+  public func StopFreeLook(immediate: Bool, returnTime: Float) -> Void {
+    this.freeLook.Stop(immediate, returnTime);
+  }
+
+  public func Pause() -> Void {
+    this.freeLook.Reset();
+  }
+
+  public func Shutdown() -> Void {
+    this.mount.Release();
+    this.body.Reset();
+    this.freeLook.Reset();
+    this.headEngaged = false;
+  }
+
+  public func Detach() -> Void {
+    this.Shutdown();
+    this.mount.Unbind();
+    this.hasPlayerPosition = false;
+    this.speed = 0.0;
+  }
+
+  public func Update(player: ref<PlayerPuppet>, situation: NaturalSituation, config: ref<NaturalFirstPersonConfig>, input: ref<NaturalInput>, delta: Float) -> Void {
+    if !this.mount.Bind(player) {
+      this.body.Reset();
+      this.freeLook.Reset();
+      this.headEngaged = false;
+      return;
+    }
+
+    this.TrackSpeed(player, delta);
+    this.runShare = NaturalMath.SmoothRamp((this.speed - NaturalCamera.WalkSpeed()) / (NaturalCamera.RunSpeed() - NaturalCamera.WalkSpeed()));
+
+    let cameraAllowed = situation.cameraAvailable;
+    let freeLookAllowed = situation.cameraAvailable && config.freeLookEnabled;
+    this.body.Update(cameraAllowed, situation.weaponGuard, delta);
+
+    let holsterPending = !situation.wielding && this.body.IsFading();
+    if holsterPending && this.freeLook.IsActive() {
+      let resumeFreeLook = this.freeLook.IsEngaged();
+      this.StopFreeLook(true, 0.0);
+      this.freeLook.SetPending(resumeFreeLook);
+    }
+    if this.freeLook.IsPending() {
+      if !freeLookAllowed {
+        this.freeLook.SetPending(false);
+      } else if !holsterPending {
+        this.StartFreeLook(input);
+      }
+    }
+    if this.freeLook.IsActive() && !freeLookAllowed {
+      this.StopFreeLook(true, 0.0);
+    }
+
+    if this.freeLook.IsActive() {
+      this.mount.Acquire();
+      if this.freeLook.IsEngaged() {
+        this.freeLook.ApplyInput(input, delta, this.mount.Zoom(), config, situation.wielding);
+      } else {
+        this.freeLook.StepReturn(delta);
+      }
+      this.Compose(situation, config);
+      return;
+    }
+
+    if !cameraAllowed {
+      this.Shutdown();
+      return;
+    }
+
+    if situation.weaponGuard {
+      this.Release();
+      return;
+    }
+
+    let enginePitch = this.mount.EnginePitch();
+    this.headEngaged = this.headEngaged ? enginePitch < 0.0 : enginePitch < -0.5;
+    if !this.headEngaged {
+      this.Release();
+      return;
+    }
+
+    this.mount.Acquire();
+    this.Compose(situation, config);
+  }
+
+  private func EyeText(eye: NaturalPlaneOffset) -> String {
+    return FloatToStringPrec(eye.forward * 100.0, 1) + " / " + FloatToStringPrec(eye.vertical * 100.0, 1) + " cm";
+  }
+
+  private func TrackSpeed(player: ref<PlayerPuppet>, delta: Float) -> Void {
+    let position = player.GetWorldPosition();
+    if this.hasPlayerPosition && delta > 0.0 {
+      let moveX = position.X - this.lastPlayerPosition.X;
+      let moveY = position.Y - this.lastPlayerPosition.Y;
+      let current = SqrtF(moveX * moveX + moveY * moveY) / delta;
+      this.speed += (current - this.speed) * (1.0 - ExpF(-delta / NaturalCamera.SpeedSmoothing()));
+    }
+    this.lastPlayerPosition = position;
+    this.hasPlayerPosition = true;
+  }
+
+  private func StartFreeLook(input: ref<NaturalInput>) -> Void {
+    this.mount.Acquire();
+    this.freeLook.Start(this.mount.EnginePitch());
+    input.Clear();
+  }
+
+  private func Release() -> Void {
+    this.mount.Release();
+    this.headEngaged = false;
+  }
+
+  private func Compose(situation: NaturalSituation, config: ref<NaturalFirstPersonConfig>) -> Void {
+    let freeLooking = this.freeLook.IsActive();
+    let enginePitch = freeLooking ? this.freeLook.AnchorPitch() : this.mount.EnginePitch();
+    let gazePitch = freeLooking ? this.freeLook.Pitch() : enginePitch;
+    let gazeTurn = freeLooking ? this.freeLook.Turn() : 0.0;
+    let weight = ClampF(this.body.Weight(), 0.0, 1.0);
+    let verticalFov = this.mount.Fov();
+    let engineEye = NaturalEngineEye.Offset(enginePitch, verticalFov);
+
+    let eye = engineEye;
+    let sideShift = 0.0;
+    let reach = 0.0;
+    if !freeLooking || !situation.wielding {
+      let gazeEngineEye = NaturalEngineEye.Offset(gazePitch, verticalFov);
+      let head = NaturalHead.Pose(config, gazePitch, gazeTurn, situation.crouched, this.runShare);
+      eye = NaturalMath.Lerp(gazeEngineEye, NaturalPlaneOffset(head.forward, head.up), weight);
+      sideShift = head.side * weight;
+      reach = head.reach * weight;
+    }
+    let eyeShift = NaturalMath.RotatePitch(-enginePitch, NaturalMath.Subtract(eye, engineEye));
+
+    let base = this.mount.BasePosition();
+    let position = new Vector4(base.X + sideShift, base.Y + eyeShift.forward, base.Z + eyeShift.vertical, base.W);
+    let orientation = NaturalMath.AxisAngle(1.0, 0.0, 0.0, -enginePitch)
+      * NaturalMath.AxisAngle(0.0, 0.0, 1.0, gazeTurn)
+      * NaturalMath.AxisAngle(1.0, 0.0, 0.0, gazePitch - reach)
+      * this.mount.BaseOrientation();
+
+    this.mount.Apply(position, orientation);
+  }
+}
