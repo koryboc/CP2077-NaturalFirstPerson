@@ -6,13 +6,13 @@ When you look down in first person, the game mostly shows you a pair of feet. Th
 
 ## Why another Immersive First Person?
 
-I used **Immersive First Person** for years and was happy with it. Its author put a lot of work into it and I have real respect for that, so none of this is meant as a dig. A few things just always bothered me.
+I used [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/2675) for years and was happy with it. Its author put a lot of work into it and I have real respect for that, so none of this is meant as a dig. A few things just always bothered me.
 
 It runs on **Cyber Engine Tweaks**, which I never thought was the right home for a mod that moves the camera every single frame. Now it also needs [RED4ext](https://github.com/WopsS/RED4ext), as far as I know only for the height option, which I doubt many people use. Because of that, everyone has to wait for a mod update after each game patch. And I always wanted more settings.
 
 So I wrote my own from scratch. Nothing was carried over from the original. The head model, the way the game's own camera movement gets measured and replaced, free look, the weapon handling and the settings all work differently. It is pure [REDscript](https://github.com/jac3km4/redscript) and needs nothing else, [Mod Settings](https://github.com/jackhumbert/mod_settings), [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) and [Codeware](https://github.com/psiberx/cp2077-codeware) are optional. Since it only relies on the game's own scripting, a game patch is much less likely to break it.
 
-> **Do not use it together with Immersive First Person. Remove that mod before installing this one.**
+> **Do not use it together with [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/2675). Remove that mod before installing this one.**
 
 ## Features
 
@@ -117,5 +117,5 @@ If you report a problem, please include:
 ## Notes
 
 - The mod never changes your FOV, so FOV mods work fine with it.
-- **Not compatible with Immersive First Person** or any other mod that moves the first-person camera. Both would move the camera at the same time. Remove the other mod first.
+- **Not compatible with [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/2675)** or any other mod that moves the first-person camera. Both would move the camera at the same time. Remove the other mod first.
 - [Mod Settings](https://github.com/jackhumbert/mod_settings) only saves values you changed, in `<GameDir>\red4ext\plugins\mod_settings\user.ini`. Those stay even when a new version changes a default. If something doesn't match this description, reset the settings page to its defaults.
