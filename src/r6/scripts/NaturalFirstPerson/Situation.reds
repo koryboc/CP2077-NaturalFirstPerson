@@ -6,6 +6,8 @@ public struct NaturalSituation {
   public let wielding: Bool;
   public let weaponGuard: Bool;
   public let crouched: Bool;
+  public let inCombat: Bool;
+  public let inWorkspot: Bool;
 }
 
 public class NaturalSituationReader {
@@ -24,10 +26,12 @@ public class NaturalSituationReader {
       situation.handOverReason = "no player state";
       return situation;
     }
-    situation.handOverReason = this.HandOverReason(player, board, states);
+    situation.inWorkspot = GameInstance.GetWorkspotSystem(player.GetGame()).IsActorInWorkspot(player);
+    situation.handOverReason = this.HandOverReason(player, board, states, situation.inWorkspot);
     situation.cameraAvailable = StrLen(situation.handOverReason) == 0;
     situation.weaponGuard = this.TrackWeapon(situation.wielding, board.GetInt(states.UpperBody));
     situation.crouched = board.GetInt(states.Locomotion) == EnumInt(gamePSMLocomotionStates.Crouch);
+    situation.inCombat = board.GetInt(states.Combat) == EnumInt(gamePSMCombat.InCombat);
     return situation;
   }
 
@@ -37,7 +41,7 @@ public class NaturalSituationReader {
     return this.weaponGuard;
   }
 
-  private func HandOverReason(player: ref<PlayerPuppet>, board: ref<IBlackboard>, states: ref<PlayerStateMachineDef>) -> String {
+  private func HandOverReason(player: ref<PlayerPuppet>, board: ref<IBlackboard>, states: ref<PlayerStateMachineDef>, inWorkspot: Bool) -> String {
     let sceneTier = board.GetInt(states.SceneTier);
     if sceneTier < 1 || sceneTier > 2 {
       return "scene";
@@ -85,7 +89,7 @@ public class NaturalSituationReader {
     if NaturalSituationReader.KnockedDown(movement) || board.GetInt(states.Landing) > 1 || StatusEffectSystem.ObjectHasStatusEffectOfType(player, gamedataStatusEffectType.VehicleKnockdown) {
       return "knocked down";
     }
-    if GameInstance.GetWorkspotSystem(player.GetGame()).IsActorInWorkspot(player) && !NaturalSituationReader.Climbing(movement) {
+    if inWorkspot && !NaturalSituationReader.Climbing(movement) {
       return "workspot";
     }
     return "";

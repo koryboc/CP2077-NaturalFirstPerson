@@ -237,13 +237,25 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     }
     let situation = this.lastSituation;
     let rows = new NaturalDebugRows();
-    rows.Flag("Enabled in settings", this.config.enabled);
-    rows.Flag("Enabled by toggle", !this.toggledOff);
-    rows.Add("Camera handed back", situation.cameraAvailable ? "no" : situation.handOverReason);
-    rows.Flag("Wielding", situation.wielding);
-    rows.Flag("Weapon guard", situation.weaponGuard);
-    rows.Flag("Crouched", situation.crouched);
-    this.camera.AddStatus(rows);
+    rows.Add("Mod", !this.config.enabled ? "off in settings" : this.toggledOff ? "off by toggle" : "on");
+    this.camera.AddCameraRow(rows, situation);
+    let player: array<String>;
+    if situation.wielding {
+      ArrayPush(player, "wielding");
+    } else if situation.weaponGuard {
+      ArrayPush(player, "holstering");
+    }
+    if situation.crouched {
+      ArrayPush(player, "crouched");
+    }
+    if situation.inCombat {
+      ArrayPush(player, "in combat");
+    }
+    if situation.inWorkspot {
+      ArrayPush(player, "in workspot");
+    }
+    rows.List("Player", player);
+    this.camera.AddStatus(rows, this.config.freeLookEnabled, this.debug.CameraInputs());
     this.debug.AddTiming(rows);
     this.debug.Show(rows);
   }

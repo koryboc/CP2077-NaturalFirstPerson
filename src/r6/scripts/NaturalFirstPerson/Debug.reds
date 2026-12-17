@@ -12,12 +12,22 @@ public class NaturalDebugRows {
     ArrayPush(this.values, value);
   }
 
-  public func Flag(label: String, value: Bool) -> Void {
-    this.Add(label, value ? "yes" : "no");
+  public func List(label: String, items: array<String>) -> Void {
+    if ArraySize(items) == 0 {
+      this.Add(label, "-");
+      return;
+    }
+    let text = items[0];
+    let index = 1;
+    while index < ArraySize(items) {
+      text += ", " + items[index];
+      index += 1;
+    }
+    this.Add(label, text);
   }
 
-  public func Angle(label: String, value: Float) -> Void {
-    this.Add(label, FloatToStringPrec(value, 1) + "°");
+  public static func Angle(value: Float) -> String {
+    return FloatToStringPrec(value, 1) + "°";
   }
 }
 
@@ -66,9 +76,12 @@ public class NaturalDebug {
     return true;
   }
 
+  public func CameraInputs() -> Int32 {
+    return this.cameraInputs;
+  }
+
   public func AddTiming(rows: ref<NaturalDebugRows>) -> Void {
-    rows.Add("Ticks per second", FloatToStringPrec(this.tickRate, 1));
-    rows.Add("Camera inputs consumed", IntToString(this.cameraInputs));
+    rows.Add("Timing", FloatToStringPrec(this.tickRate, 1) + " ticks per second");
     rows.Add("Last event", this.lastEvent);
   }
 
