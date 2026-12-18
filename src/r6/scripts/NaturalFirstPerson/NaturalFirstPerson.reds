@@ -206,6 +206,9 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
       return;
     }
     let situation = this.situationReader.Read(player, this.config);
+    if NotEquals(situation.inAir, this.lastSituation.inAir) {
+      this.debug.Event(situation.inAir ? "left the ground" : "landed");
+    }
     this.lastSituation = situation;
     let wasPending = this.camera.IsFreeLookPending();
     let wasEngaged = this.camera.IsFreeLookEngaged();

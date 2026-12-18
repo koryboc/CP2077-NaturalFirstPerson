@@ -146,6 +146,26 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
   @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Landing Delay (Seconds)")
+  @runtimeProperty("ModSettings.description", "How long the body view stays hidden after landing. Set both landing values to 0 to turn it off.")
+  @runtimeProperty("ModSettings.min", "0.0")
+  @runtimeProperty("ModSettings.max", "3.0")
+  @runtimeProperty("ModSettings.step", "0.1")
+  public let bodyViewLandingDelay: Float = 0.5;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Body View")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Landing Fade (Seconds)")
+  @runtimeProperty("ModSettings.description", "How long the body view takes to fade back in after the landing delay.")
+  @runtimeProperty("ModSettings.min", "0.0")
+  @runtimeProperty("ModSettings.max", "2.0")
+  @runtimeProperty("ModSettings.step", "0.05")
+  public let bodyViewLandingFade: Float = 0.5;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Body View")
+  @runtimeProperty("ModSettings.category.order", "3")
   @runtimeProperty("ModSettings.displayName", "With Scanner Open")
   @runtimeProperty("ModSettings.description", "Shows the body view while the scanner is open. When off, the camera is handed back to the game.")
   public let bodyViewScanner: Bool = true;
