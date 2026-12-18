@@ -22,29 +22,21 @@ public class NaturalCameraMount {
     this.camera = null;
   }
 
+  public func IsBound() -> Bool {
+    return IsDefined(this.camera);
+  }
+
   public func IsOwned() -> Bool {
     return this.owned;
   }
 
-  public func IsBound() -> Bool {
-    return IsDefined(this.camera);
+  public func Fov() -> Float {
+    return this.camera.GetFOV();
   }
 
   public func Zoom() -> Float {
     let zoom = this.camera.GetZoom();
     return zoom > 0.05 ? zoom : 1.0;
-  }
-
-  public func BasePosition() -> Vector4 {
-    return this.basePosition;
-  }
-
-  public func BaseOrientation() -> Quaternion {
-    return this.baseOrientation;
-  }
-
-  public func Fov() -> Float {
-    return this.camera.GetFOV();
   }
 
   public func EnginePitch() -> Float {
@@ -55,6 +47,14 @@ public class NaturalCameraMount {
       return 0.0;
     }
     return Rad2Deg(AsinF(ClampF(world.Z / radius, -1.0, 1.0)) - AtanF(local.Z, local.Y));
+  }
+
+  public func BasePosition() -> Vector4 {
+    return this.basePosition;
+  }
+
+  public func BaseOrientation() -> Quaternion {
+    return this.baseOrientation;
   }
 
   public func Acquire() -> Void {

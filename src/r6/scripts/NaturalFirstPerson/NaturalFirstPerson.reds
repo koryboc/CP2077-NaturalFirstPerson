@@ -7,10 +7,10 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
   private let input: ref<NaturalInput>;
   private let camera: ref<NaturalCamera>;
   private let debug: ref<NaturalDebug>;
+  private let tick: ref<NaturalFirstPersonTick>;
   private let menuListener: ref<CallbackHandle>;
   private let photoModeListener: ref<CallbackHandle>;
   private let lastSituation: NaturalSituation;
-  private let tick: ref<NaturalFirstPersonTick>;
   private let running: Bool;
   private let scheduled: Bool;
   private let inMenu: Bool;
@@ -100,7 +100,6 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     }
     this.running = false;
     this.camera.Detach();
-    this.ApplyHeadTarget(false);
     this.debug.Hide();
     this.player = null;
   }
@@ -123,7 +122,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
       return false;
     }
     if Equals(type, gameinputActionType.BUTTON_PRESSED) {
-      this.input.ReadFlip(this.GetGameInstance());
+      this.input.ReadInvert(this.GetGameInstance());
       this.camera.RequestFreeLook();
       this.debug.ResetCameraInputs();
       this.debug.Event("free look key down");
@@ -206,8 +205,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     if !IsDefined(player) {
       return;
     }
-    this.ApplyHeadTarget(this.config.npcHeadTarget);
-    let situation = this.situationReader.Read(player);
+    let situation = this.situationReader.Read(player, this.config);
     this.lastSituation = situation;
     let wasPending = this.camera.IsFreeLookPending();
     let wasEngaged = this.camera.IsFreeLookEngaged();
@@ -223,7 +221,6 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     this.camera.Shutdown();
     this.situationReader.Reset();
     this.input.Clear();
-    this.ApplyHeadTarget(false);
   }
 
   private func RefreshDebug() -> Void {
@@ -235,26 +232,10 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     if !this.debug.ShouldRefresh(now) {
       return;
     }
-    let situation = this.lastSituation;
     let rows = new NaturalDebugRows();
     rows.Add("Mod", !this.config.enabled ? "off in settings" : this.toggledOff ? "off by toggle" : "on");
-    this.camera.AddCameraRow(rows, situation);
-    let player: array<String>;
-    if situation.wielding {
-      ArrayPush(player, "wielding");
-    } else if situation.weaponGuard {
-      ArrayPush(player, "holstering");
-    }
-    if situation.crouched {
-      ArrayPush(player, "crouched");
-    }
-    if situation.inCombat {
-      ArrayPush(player, "in combat");
-    }
-    if situation.inWorkspot {
-      ArrayPush(player, "in workspot");
-    }
-    rows.List("Player", player);
+    this.camera.AddCameraRow(rows, this.lastSituation);
+    NaturalSituationReader.AddPlayerRow(rows, this.lastSituation);
     this.camera.AddStatus(rows, this.config.freeLookEnabled, this.debug.CameraInputs());
     this.debug.AddTiming(rows);
     this.debug.Show(rows);
@@ -267,12 +248,6 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
   private func Notify(text: String) -> Void {
     if IsDefined(this.player) {
       this.player.SetWarningMessage(text);
-    }
-  }
-
-  private func ApplyHeadTarget(enabled: Bool) -> Void {
-    if IsDefined(this.player) {
-      this.player.nfpHeadTarget = enabled;
     }
   }
 

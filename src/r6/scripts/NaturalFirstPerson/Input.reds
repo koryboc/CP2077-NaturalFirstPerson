@@ -5,10 +5,10 @@ public class NaturalInput {
   private let mouseDY: Float;
   private let stickX: Float;
   private let stickY: Float;
-  private let mouseFlipX: Bool;
-  private let mouseFlipY: Bool;
-  private let stickFlipX: Bool;
-  private let stickFlipY: Bool;
+  private let mouseInvertX: Bool;
+  private let mouseInvertY: Bool;
+  private let stickInvertX: Bool;
+  private let stickInvertY: Bool;
 
   public static func CameraActions() -> array<CName> {
     return [
@@ -37,12 +37,12 @@ public class NaturalInput {
     return true;
   }
 
-  public func ReadFlip(game: GameInstance) -> Void {
+  public func ReadInvert(game: GameInstance) -> Void {
     let settings = GameInstance.GetSettingsSystem(game);
-    this.mouseFlipX = this.ReadFlipSetting(settings, n"/controls/fppcameramouse", n"FPP_MouseInvertX");
-    this.mouseFlipY = this.ReadFlipSetting(settings, n"/controls/fppcameramouse", n"FPP_MouseInvertY");
-    this.stickFlipX = this.ReadFlipSetting(settings, n"/controls/fppcamerapad", n"FPP_PadInvertX");
-    this.stickFlipY = this.ReadFlipSetting(settings, n"/controls/fppcamerapad", n"FPP_PadInvertY");
+    this.mouseInvertX = this.ReadInvertSetting(settings, n"/controls/fppcameramouse", n"FPP_MouseInvertX");
+    this.mouseInvertY = this.ReadInvertSetting(settings, n"/controls/fppcameramouse", n"FPP_MouseInvertY");
+    this.stickInvertX = this.ReadInvertSetting(settings, n"/controls/fppcamerapad", n"FPP_PadInvertX");
+    this.stickInvertY = this.ReadInvertSetting(settings, n"/controls/fppcamerapad", n"FPP_PadInvertY");
   }
 
   public func Clear() -> Void {
@@ -58,22 +58,22 @@ public class NaturalInput {
   }
 
   public func MouseTurn() -> Float {
-    return this.mouseFlipX ? -this.mouseDX : this.mouseDX;
+    return this.mouseInvertX ? -this.mouseDX : this.mouseDX;
   }
 
   public func MousePitch() -> Float {
-    return this.mouseFlipY ? -this.mouseDY : this.mouseDY;
+    return this.mouseInvertY ? -this.mouseDY : this.mouseDY;
   }
 
   public func StickTurn() -> Float {
-    return this.stickFlipX ? -this.stickX : this.stickX;
+    return this.stickInvertX ? -this.stickX : this.stickX;
   }
 
   public func StickPitch() -> Float {
-    return this.stickFlipY ? -this.stickY : this.stickY;
+    return this.stickInvertY ? -this.stickY : this.stickY;
   }
 
-  private func ReadFlipSetting(settings: ref<UserSettings>, group: CName, name: CName) -> Bool {
+  private func ReadInvertSetting(settings: ref<UserSettings>, group: CName, name: CName) -> Bool {
     let setting = settings.GetVar(group, name) as ConfigVarBool;
     return IsDefined(setting) && setting.GetValue();
   }

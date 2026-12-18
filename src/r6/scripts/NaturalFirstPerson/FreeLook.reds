@@ -105,7 +105,7 @@ public class NaturalFreeLook {
   public func ApplyInput(input: ref<NaturalInput>, delta: Float, zoom: Float, config: ref<NaturalFirstPersonConfig>, wielding: Bool) -> Void {
     let mouseScale = NaturalFreeLook.MouseDegreesPerCount() * Cast<Float>(config.freeLookMouseSensitivity) / 100.0 / zoom;
     let stickScale = config.freeLookStickSpeed * delta;
-    let deadzone = config.freeLookStickDeadzone;
+    let deadzone = Cast<Float>(config.freeLookStickDeadzonePercent) / 100.0;
     let turnInput = -input.MouseTurn() * mouseScale - this.ApplyDeadzone(input.StickTurn(), deadzone) * stickScale;
     let pitchInput = input.MousePitch() * mouseScale + this.ApplyDeadzone(input.StickPitch(), deadzone) * stickScale;
     input.ClearMouse();

@@ -21,7 +21,6 @@ So I wrote my own from scratch. Nothing was carried over from the original. The 
 - When you draw a weapon, the camera goes straight back to the game, so aiming isn't affected. Holster it and the body view fades back in.
 - While running, the view moves slightly forward so you don't look into the body.
 - In scenes, vehicles, on ladders, while swimming, during takedowns, when you control a camera or device, and in a few other situations, the mod leaves the camera alone. Menus and photo mode pause it.
-- NPCs look you in the face instead of at your chest.
 - Free look lets you turn your head without turning your body (see [Free look](#free-look)).
 - When you switch the mod off, it hands the camera back right away and does nothing until you switch it on again.
 
@@ -42,7 +41,7 @@ The head turns around the neck, so the view shifts a little to the side, just li
 | Toggle mod on/off | Delete |
 | Free look (hold) | Mouse button 4, only while free look is enabled |
 
-Both need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader). You can change them under **Mod Settings > Natural First Person > Keys**. The toggle only lasts until you restart the game and doesn't touch the **Enabled** setting.
+Both need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader). You can change them under **Mod Settings > Natural First Person > Hotkeys**. The toggle only lasts until you restart the game and doesn't touch the **Enabled** setting.
 
 ### Settings
 
@@ -50,12 +49,32 @@ Mod Settings > Natural First Person:
 
 - **General**
   - Enabled: on
-  - NPCs look at your head: on
+- **Hotkeys**
+  - Free look (hold): mouse button 4
+  - Toggle mod: Delete
+- **Head model**
+  - Eyes ahead of neck: 0.05 meters, lower it if you can see into V's body at a low FOV
+  - Eyes ahead of neck while walking: 0.15 meters
+  - Eyes above neck: 0.07 meters
+  - Head share of looking down: 65 percent
+  - Chin tuck: 0.02 meters
+  - Chin tuck while crouching: 0.2 meters
+  - Chin tuck while crouch walking: 0.15 meters
+  - Chin tuck while running: 0 meters
+  - Look reach: 8 degrees
+  - Crouch bend: 125 percent
+- **Body view**
+  - While crouching: on
+  - While sprinting: on
+  - In the air: on
+  - With scanner open: on
+  - In combat: on
+  - In cover: on
 - **Free look**
   - Free look: off
   - Mouse sensitivity: 100 percent, about the game's mouse sensitivity 3
   - Stick speed: 90 degrees per second
-  - Stick deadzone: 0.10
+  - Stick deadzone: 10 percent
   - Head turn: 90 degrees
   - Head turn with weapon: 60 degrees
   - Look up: 80 degrees
@@ -63,17 +82,16 @@ Mod Settings > Natural First Person:
   - Look down with weapon: 60 degrees
   - Smoothness: 0 seconds, follows input directly
   - Return time: 0.06 seconds, 0 snaps back
-- **Keys**
-  - Free look (hold): mouse button 4
-  - Toggle mod: Delete
-- **Head model**
-  - Eyes ahead of neck: 0.10 meters, lower it if you can see into V's body at a low FOV
-  - Eyes above neck: 0.07 meters
-  - Head share of looking down: 0.65
-  - Chin tuck: 0.02 meters
-  - Chin tuck while running: 0 meters
-  - Look reach: 8 degrees
-  - Crouch bend: 1.25
+- **Free look situations** (only apply when free look is on)
+  - While crouching: on
+  - While sprinting: off
+  - In the air: off
+  - With scanner open: off
+  - With ranged weapon: off
+  - With melee weapon: off
+  - While aiming: off
+  - In combat: off
+  - In cover: off
 - **Debug**
   - Debug HUD: off, needs [Codeware](https://github.com/psiberx/cp2077-codeware)
 

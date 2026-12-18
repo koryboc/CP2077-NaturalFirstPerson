@@ -6,7 +6,14 @@ public struct NaturalSituation {
   public let wielding: Bool;
   public let weaponGuard: Bool;
   public let crouched: Bool;
+  public let sprinting: Bool;
+  public let inAir: Bool;
+  public let scanning: Bool;
+  public let rangedWeapon: Bool;
+  public let meleeWeapon: Bool;
+  public let aiming: Bool;
   public let inCombat: Bool;
+  public let inCover: Bool;
   public let inWorkspot: Bool;
 }
 
@@ -17,22 +24,87 @@ public class NaturalSituationReader {
     this.weaponGuard = false;
   }
 
-  public func Read(player: ref<PlayerPuppet>) -> NaturalSituation {
+  public func Read(player: ref<PlayerPuppet>, config: ref<NaturalFirstPersonConfig>) -> NaturalSituation {
     let states = GetAllBlackboardDefs().PlayerStateMachine;
     let board = GameInstance.GetBlackboardSystem(player.GetGame()).GetLocalInstanced(player.GetEntityID(), states);
     let situation: NaturalSituation;
-    situation.wielding = IsDefined(GameObject.GetActiveWeapon(player));
+    let weapon = GameObject.GetActiveWeapon(player);
+    situation.wielding = IsDefined(weapon);
+    if situation.wielding {
+      situation.meleeWeapon = WeaponObject.IsMelee(weapon.GetItemID());
+      situation.rangedWeapon = !situation.meleeWeapon;
+    }
     if !IsDefined(board) {
       situation.handOverReason = "no player state";
       return situation;
     }
-    situation.inWorkspot = GameInstance.GetWorkspotSystem(player.GetGame()).IsActorInWorkspot(player);
-    situation.handOverReason = this.HandOverReason(player, board, states, situation.inWorkspot);
-    situation.cameraAvailable = StrLen(situation.handOverReason) == 0;
-    situation.weaponGuard = this.TrackWeapon(situation.wielding, board.GetInt(states.UpperBody));
-    situation.crouched = board.GetInt(states.Locomotion) == EnumInt(gamePSMLocomotionStates.Crouch);
+    let locomotion = board.GetInt(states.Locomotion);
+    let movement = board.GetInt(states.LocomotionDetailed);
+    let upperBody = board.GetInt(states.UpperBody);
+    situation.weaponGuard = this.TrackWeapon(situation.wielding, upperBody);
+    situation.crouched = locomotion == EnumInt(gamePSMLocomotionStates.Crouch);
+    situation.sprinting = locomotion == EnumInt(gamePSMLocomotionStates.Sprint);
+    situation.inAir = NaturalSituationReader.InAir(locomotion, movement);
+    situation.scanning = board.GetInt(states.Vision) == EnumInt(gamePSMVision.Focus);
+    situation.aiming = upperBody == EnumInt(gamePSMUpperBodyStates.Aim);
     situation.inCombat = board.GetInt(states.Combat) == EnumInt(gamePSMCombat.InCombat);
+    situation.inCover = board.GetBool(states.UsingCover);
+    situation.inWorkspot = GameInstance.GetWorkspotSystem(player.GetGame()).IsActorInWorkspot(player);
+    situation.handOverReason = NaturalSituationReader.HandOverReason(player, board, states, movement, situation.inWorkspot);
+    if StrLen(situation.handOverReason) == 0 {
+      situation.handOverReason = NaturalSituationReader.BodyViewOffReason(situation, config);
+    }
+    situation.cameraAvailable = StrLen(situation.handOverReason) == 0;
     return situation;
+  }
+
+  public static func FreeLookAllowed(situation: NaturalSituation, config: ref<NaturalFirstPersonConfig>) -> Bool {
+    return config.freeLookEnabled
+      && (config.freeLookCrouching || !situation.crouched)
+      && (config.freeLookSprinting || !situation.sprinting)
+      && (config.freeLookInAir || !situation.inAir)
+      && (config.freeLookScanner || !situation.scanning)
+      && (config.freeLookRangedWeapon || !situation.rangedWeapon)
+      && (config.freeLookMeleeWeapon || !situation.meleeWeapon)
+      && (config.freeLookAiming || !situation.aiming)
+      && (config.freeLookInCombat || !situation.inCombat)
+      && (config.freeLookInCover || !situation.inCover);
+  }
+
+  public static func AddPlayerRow(rows: ref<NaturalDebugRows>, situation: NaturalSituation) -> Void {
+    let states: array<String>;
+    if situation.crouched {
+      ArrayPush(states, "crouched");
+    }
+    if situation.sprinting {
+      ArrayPush(states, "sprinting");
+    }
+    if situation.inAir {
+      ArrayPush(states, "in the air");
+    }
+    if situation.scanning {
+      ArrayPush(states, "scanner");
+    }
+    if situation.rangedWeapon {
+      ArrayPush(states, "ranged weapon");
+    } else if situation.meleeWeapon {
+      ArrayPush(states, "melee weapon");
+    } else if situation.weaponGuard {
+      ArrayPush(states, "holstering");
+    }
+    if situation.aiming {
+      ArrayPush(states, "aiming");
+    }
+    if situation.inCombat {
+      ArrayPush(states, "in combat");
+    }
+    if situation.inCover {
+      ArrayPush(states, "in cover");
+    }
+    if situation.inWorkspot {
+      ArrayPush(states, "in workspot");
+    }
+    rows.List("Player", states);
   }
 
   private func TrackWeapon(wielding: Bool, upperBody: Int32) -> Bool {
@@ -41,7 +113,7 @@ public class NaturalSituationReader {
     return this.weaponGuard;
   }
 
-  private func HandOverReason(player: ref<PlayerPuppet>, board: ref<IBlackboard>, states: ref<PlayerStateMachineDef>, inWorkspot: Bool) -> String {
+  private static func HandOverReason(player: ref<PlayerPuppet>, board: ref<IBlackboard>, states: ref<PlayerStateMachineDef>, movement: Int32, inWorkspot: Bool) -> String {
     let sceneTier = board.GetInt(states.SceneTier);
     if sceneTier < 1 || sceneTier > 2 {
       return "scene";
@@ -82,7 +154,6 @@ public class NaturalSituationReader {
     if board.GetInt(states.Consumable) != 0 {
       return "consuming";
     }
-    let movement = board.GetInt(states.LocomotionDetailed);
     if NaturalSituationReader.OnLadder(movement) {
       return "ladder";
     }
@@ -93,6 +164,40 @@ public class NaturalSituationReader {
       return "workspot";
     }
     return "";
+  }
+
+  private static func BodyViewOffReason(situation: NaturalSituation, config: ref<NaturalFirstPersonConfig>) -> String {
+    if situation.crouched && !config.bodyViewCrouching {
+      return "crouching";
+    }
+    if situation.sprinting && !config.bodyViewSprinting {
+      return "sprinting";
+    }
+    if situation.inAir && !config.bodyViewInAir {
+      return "in the air";
+    }
+    if situation.scanning && !config.bodyViewScanner {
+      return "scanner";
+    }
+    if situation.inCombat && !config.bodyViewInCombat {
+      return "in combat";
+    }
+    if situation.inCover && !config.bodyViewInCover {
+      return "in cover";
+    }
+    return "";
+  }
+
+  private static func InAir(locomotion: Int32, movement: Int32) -> Bool {
+    return locomotion == EnumInt(gamePSMLocomotionStates.Jump)
+      || movement == EnumInt(gamePSMDetailedLocomotionStates.Jump)
+      || movement == EnumInt(gamePSMDetailedLocomotionStates.DoubleJump)
+      || movement == EnumInt(gamePSMDetailedLocomotionStates.ChargeJump)
+      || movement == EnumInt(gamePSMDetailedLocomotionStates.HoverJump)
+      || movement == EnumInt(gamePSMDetailedLocomotionStates.DodgeAir)
+      || movement == EnumInt(gamePSMDetailedLocomotionStates.AirThrusters)
+      || movement == EnumInt(gamePSMDetailedLocomotionStates.AirHover)
+      || movement == EnumInt(gamePSMDetailedLocomotionStates.Fall);
   }
 
   private static func OnLadder(movement: Int32) -> Bool {
