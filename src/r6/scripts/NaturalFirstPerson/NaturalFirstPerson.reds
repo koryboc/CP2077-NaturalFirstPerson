@@ -238,7 +238,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     let rows = new NaturalDebugRows();
     rows.Add("Mod", !this.config.enabled ? "off in settings" : this.toggledOff ? "off by toggle" : "on");
     this.camera.AddCameraRow(rows, this.lastSituation);
-    NaturalSituationReader.AddPlayerRow(rows, this.lastSituation);
+    NaturalSituationReader.AddPlayerRows(rows, this.lastSituation);
     this.camera.AddStatus(rows, this.config.freeLookEnabled, this.debug.CameraInputs());
     this.debug.AddTiming(rows);
     this.debug.Show(rows);
