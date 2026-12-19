@@ -7,26 +7,44 @@ public struct NaturalHeadPose {
   public let reach: Float;
 }
 
+public struct NaturalHeadShares {
+  public let crouch: Float;
+  public let walk: Float;
+  public let run: Float;
+  public let weapon: Float;
+}
+
 public abstract class NaturalHead {
-  public static func Pose(config: ref<NaturalFirstPersonConfig>, gazePitch: Float, gazeTurn: Float, crouchShare: Float, walkShare: Float, runShare: Float) -> NaturalHeadPose {
-    let bend = 1.0 + (Cast<Float>(config.headCrouchBendPercent) / 100.0 - 1.0) * crouchShare;
+  private static func HeightRampShare() -> Float = 0.25;
+
+  public static func Pose(config: ref<NaturalFirstPersonConfig>, gazePitch: Float, gazeTurn: Float, shares: NaturalHeadShares) -> NaturalHeadPose {
+    let above = NaturalHead.Blend(config.headEyeAbove, config.weaponEyeAbove, shares.weapon);
+    let height = NaturalHead.Blend(config.headHeight, config.weaponHeadHeight, shares.weapon);
+    let crouchTuck = NaturalHead.Blend(config.headChinTuckCrouching, config.weaponChinTuckCrouching, shares.weapon);
+    let crouchWalkTuck = NaturalHead.Blend(config.headChinTuckCrouchWalking, config.weaponChinTuckCrouchWalking, shares.weapon);
+    let lookReach = NaturalHead.Blend(config.headLookReach, config.weaponLookReach, shares.weapon);
+
+    let bend = 1.0 + (Cast<Float>(config.headCrouchBendPercent) / 100.0 - 1.0) * shares.crouch;
     let down = ClampF(-gazePitch / 80.0, 0.0, 1.0);
-    let ahead = config.headEyeAhead + (config.headEyeAheadWalking - config.headEyeAhead) * walkShare;
-    let above = config.headEyeAbove;
+    let ahead = config.headEyeAhead + (config.headEyeAheadWalking - config.headEyeAhead) * shares.walk;
     let nod = Deg2Rad(MinF(gazePitch, 0.0) * Cast<Float>(config.headNodPercent) / 100.0);
     let noddedAhead = ahead * CosF(nod) - above * SinF(nod);
     let noddedAbove = ahead * SinF(nod) + above * CosF(nod);
-    let standingTuck = config.headChinTuck + (config.headChinTuckRunning - config.headChinTuck) * runShare;
-    let crouchingTuck = config.headChinTuckCrouching + (config.headChinTuckCrouchWalking - config.headChinTuckCrouching) * walkShare;
-    let chinTuck = standingTuck + (crouchingTuck - standingTuck) * crouchShare;
+    let standingTuck = config.headChinTuck + (config.headChinTuckRunning - config.headChinTuck) * shares.run;
+    let crouchingTuck = crouchTuck + (crouchWalkTuck - crouchTuck) * shares.walk;
+    let chinTuck = standingTuck + (crouchingTuck - standingTuck) * shares.crouch;
     let forwardShift = (noddedAhead - ahead - chinTuck * NaturalMath.SmoothRamp(down)) * bend;
 
     let turned = Quaternion.Transform(NaturalMath.AxisAngle(0.0, 0.0, 1.0, gazeTurn), new Vector4(0.0, ahead + forwardShift, 0.0, 0.0));
     let pose: NaturalHeadPose;
     pose.side = turned.X;
     pose.forward = turned.Y - ahead;
-    pose.up = (noddedAbove - above) * bend;
-    pose.reach = config.headLookReach * NaturalMath.SmoothRamp((down - 0.5) / 0.5) * bend;
+    pose.up = (noddedAbove - above) * bend + height * NaturalMath.SmoothRamp(down / NaturalHead.HeightRampShare());
+    pose.reach = lookReach * NaturalMath.SmoothRamp((down - 0.5) / 0.5) * bend;
     return pose;
+  }
+
+  private static func Blend(normal: Float, armed: Float, weapon: Float) -> Float {
+    return normal + (armed - normal) * weapon;
   }
 }

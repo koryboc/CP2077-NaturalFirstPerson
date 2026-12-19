@@ -18,7 +18,7 @@ So I wrote my own from scratch. Nothing was carried over from the original. The 
 
 - Looking down nods the head around the neck instead of only turning the camera, and the eyes reach a little further down. Crouching bends a bit more. All of it can be tuned in the settings.
 - The game itself pushes the camera forward when you look down, more so at a high FOV. I measured how much at FOV 70 to 120, and the mod accounts for it, so the view moves smoothly at any FOV. The defaults work well from about 50 to 130. Below 70 or above 120 you may still have to adjust a few head model settings to avoid clipping, the defaults can't cover every FOV.
-- When you draw a weapon, the camera goes straight back to the game, so aiming isn't affected. Holster it and the body view fades back in.
+- When you draw a weapon, the camera goes straight back to the game, so aiming isn't affected. Holster it and the body view fades back in. You can keep the body view with ranged or melee weapons in the settings.
 - While running, the view moves slightly forward so you don't look into the body.
 - In scenes, vehicles, on ladders, while swimming, during takedowns, when you control a camera or device, and in a few other situations, the mod leaves the camera alone. Menus and photo mode pause it.
 - Free look lets you turn your head without turning your body (see [Free look](#free-look)).
@@ -32,7 +32,7 @@ Install it and look down, the body view needs nothing else. With [Mod Settings](
 
 Free look is off by default, so you need [Mod Settings](https://github.com/jackhumbert/mod_settings) to turn it on and [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) for its hotkey. Turn it on under **Mod Settings > Natural First Person > Free look**, then hold mouse button 4 and move the mouse or right stick.
 
-The head turns around the neck, so the view shifts a little to the side, just like when you turn your own head. Without a weapon you can turn up to 90° to each side, with a weapon 60°. The further you turn, the less you can look up or down, and near the limit the movement slows down instead of stopping hard. Let go of the key and the head turns back. A left click stops it immediately. With a weapon drawn the camera only rotates, because the weapon is attached to the game's camera. While free look is active, mouse and stick only move the head, V's body stays where it is.
+The head turns around the neck, so the view shifts a little to the side, just like when you turn your own head. Without a weapon you can turn up to 90° to each side, with a weapon 60°. The further you turn, the less you can look up or down, and near the limit the movement slows down instead of stopping hard. Let go of the key and the head turns back. A left click stops it immediately. With a weapon drawn the camera only rotates, unless the body view is on for that weapon. While free look is active, mouse and stick only move the head, V's body stays where it is.
 
 ### Hotkeys
 
@@ -56,6 +56,7 @@ Mod Settings > Natural First Person:
   - Eyes ahead of neck: 0.05 meters, lower it if you can see into V's body at a low FOV
   - Eyes ahead of neck while walking: 0.15 meters
   - Eyes above neck: 0.07 meters
+  - Head height: 0 meters
   - Head share of looking down: 65 percent
   - Chin tuck: 0.02 meters
   - Chin tuck while crouching: 0.2 meters
@@ -63,6 +64,12 @@ Mod Settings > Natural First Person:
   - Chin tuck while running: 0 meters
   - Look reach: 8 degrees
   - Crouch bend: 125 percent
+- **Head model with weapon** (only applies when the body view is on for that weapon)
+  - Eyes above neck: 0.12 meters
+  - Head height: 0 meters
+  - Chin tuck while crouching: 0.05 meters
+  - Chin tuck while crouch walking: 0.02 meters
+  - Look reach: 12 degrees
 - **Body view**
   - While crouching: on
   - While sprinting: on
@@ -72,6 +79,8 @@ Mod Settings > Natural First Person:
   - Vehicle exit delay: 0.6 seconds
   - Vehicle exit fade: 0.15 seconds
   - With scanner open: on
+  - With ranged weapon: off
+  - With melee weapon: off
   - In combat: on
   - In cover: on
 - **Free look**

@@ -54,7 +54,7 @@ public class NaturalSituationReader {
     let locomotion = board.GetInt(states.Locomotion);
     let movement = board.GetInt(states.LocomotionDetailed);
     let upperBody = board.GetInt(states.UpperBody);
-    situation.weaponGuard = this.TrackWeapon(situation.wielding, upperBody);
+    situation.weaponGuard = this.TrackWeapon(situation, upperBody, config);
     situation.crouched = locomotion == EnumInt(gamePSMLocomotionStates.Crouch);
     situation.sprinting = locomotion == EnumInt(gamePSMLocomotionStates.Sprint);
     situation.inAir = NaturalSituationReader.InAir(locomotion, movement);
@@ -136,9 +136,10 @@ public class NaturalSituationReader {
     }
   }
 
-  private func TrackWeapon(wielding: Bool, upperBody: Int32) -> Bool {
+  private func TrackWeapon(situation: NaturalSituation, upperBody: Int32, config: ref<NaturalFirstPersonConfig>) -> Bool {
+    let guarded = (situation.rangedWeapon && !config.bodyViewRangedWeapon) || (situation.meleeWeapon && !config.bodyViewMeleeWeapon);
     let handsReady = upperBody == EnumInt(gamePSMUpperBodyStates.Default) || upperBody == EnumInt(gamePSMUpperBodyStates.ForceEmptyHands);
-    this.weaponGuard = wielding || (this.weaponGuard && !handsReady);
+    this.weaponGuard = guarded || (this.weaponGuard && !handsReady);
     return this.weaponGuard;
   }
 

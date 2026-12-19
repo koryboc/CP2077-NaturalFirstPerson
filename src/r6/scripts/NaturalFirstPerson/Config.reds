@@ -55,6 +55,16 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Head Model")
   @runtimeProperty("ModSettings.category.order", "2")
+  @runtimeProperty("ModSettings.displayName", "Head Height (Meters)")
+  @runtimeProperty("ModSettings.description", "Raises or lowers the camera above the body when looking down.")
+  @runtimeProperty("ModSettings.min", "-0.10")
+  @runtimeProperty("ModSettings.max", "0.10")
+  @runtimeProperty("ModSettings.step", "0.005")
+  public let headHeight: Float = 0.0;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Head Model")
+  @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.displayName", "Head Share Of Looking Down (Percent)")
   @runtimeProperty("ModSettings.description", "Share of the downward look done by nodding the head. The rest is done by the eyes.")
   @runtimeProperty("ModSettings.min", "0")
@@ -108,7 +118,7 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.displayName", "Look Reach (Degrees)")
   @runtimeProperty("ModSettings.description", "Extra downward view in the lower half of the look-down range.")
   @runtimeProperty("ModSettings.min", "0.0")
-  @runtimeProperty("ModSettings.max", "25.0")
+  @runtimeProperty("ModSettings.max", "16.0")
   @runtimeProperty("ModSettings.step", "0.5")
   public let headLookReach: Float = 8.0;
 
@@ -123,29 +133,79 @@ public class NaturalFirstPersonConfig {
   public let headCrouchBendPercent: Int32 = 125;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
-  @runtimeProperty("ModSettings.category", "Body View")
+  @runtimeProperty("ModSettings.category", "Head Model With Weapon")
   @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Eyes Above Neck (Meters)")
+  @runtimeProperty("ModSettings.description", "How far the eyes sit above the neck pivot. Used with a weapon drawn when the body view is on for it.")
+  @runtimeProperty("ModSettings.min", "-0.10")
+  @runtimeProperty("ModSettings.max", "0.20")
+  @runtimeProperty("ModSettings.step", "0.005")
+  public let weaponEyeAbove: Float = 0.12;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Head Model With Weapon")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Head Height (Meters)")
+  @runtimeProperty("ModSettings.description", "Raises or lowers the camera above the body when looking down. Used with a weapon drawn when the body view is on for it.")
+  @runtimeProperty("ModSettings.min", "-0.10")
+  @runtimeProperty("ModSettings.max", "0.10")
+  @runtimeProperty("ModSettings.step", "0.005")
+  public let weaponHeadHeight: Float = 0.0;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Head Model With Weapon")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Chin Tuck While Crouching (Meters)")
+  @runtimeProperty("ModSettings.description", "Chin tuck used while crouching in place. Lower values keep the view further forward and avoid clipping into the body. Used with a weapon drawn when the body view is on for it.")
+  @runtimeProperty("ModSettings.min", "0.0")
+  @runtimeProperty("ModSettings.max", "0.25")
+  @runtimeProperty("ModSettings.step", "0.005")
+  public let weaponChinTuckCrouching: Float = 0.05;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Head Model With Weapon")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Chin Tuck While Crouch Walking (Meters)")
+  @runtimeProperty("ModSettings.description", "Chin tuck used while moving crouched. Lower values keep the view further forward and avoid clipping into the body. Used with a weapon drawn when the body view is on for it.")
+  @runtimeProperty("ModSettings.min", "0.0")
+  @runtimeProperty("ModSettings.max", "0.25")
+  @runtimeProperty("ModSettings.step", "0.005")
+  public let weaponChinTuckCrouchWalking: Float = 0.02;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Head Model With Weapon")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Look Reach (Degrees)")
+  @runtimeProperty("ModSettings.description", "Extra downward view in the lower half of the look-down range. Used with a weapon drawn when the body view is on for it.")
+  @runtimeProperty("ModSettings.min", "0.0")
+  @runtimeProperty("ModSettings.max", "16.0")
+  @runtimeProperty("ModSettings.step", "0.5")
+  public let weaponLookReach: Float = 12.0;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Body View")
+  @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "While Crouching")
   @runtimeProperty("ModSettings.description", "Shows the body view while crouching. When off, the camera is handed back to the game.")
   public let bodyViewCrouching: Bool = true;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
-  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "While Sprinting")
   @runtimeProperty("ModSettings.description", "Shows the body view while sprinting. When off, the camera is handed back to the game.")
   public let bodyViewSprinting: Bool = true;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
-  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "In The Air")
   @runtimeProperty("ModSettings.description", "Shows the body view while jumping or falling. When off, the camera is handed back to the game.")
   public let bodyViewInAir: Bool = true;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
-  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "Landing Delay (Seconds)")
   @runtimeProperty("ModSettings.description", "How long the body view stays hidden after landing. 0 turns the delay off.")
   @runtimeProperty("ModSettings.min", "0.0")
@@ -155,7 +215,7 @@ public class NaturalFirstPersonConfig {
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
-  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "Landing Fade (Seconds)")
   @runtimeProperty("ModSettings.description", "How long the body view takes to fade back in after the landing delay. 0 turns the fade off.")
   @runtimeProperty("ModSettings.min", "0.0")
@@ -165,7 +225,7 @@ public class NaturalFirstPersonConfig {
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
-  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "Vehicle Exit Delay (Seconds)")
   @runtimeProperty("ModSettings.description", "How long the body view stays hidden after getting out of a vehicle. 0 turns the delay off.")
   @runtimeProperty("ModSettings.min", "0.0")
@@ -175,7 +235,7 @@ public class NaturalFirstPersonConfig {
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
-  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "Vehicle Exit Fade (Seconds)")
   @runtimeProperty("ModSettings.description", "How long the body view takes to fade back in after the vehicle exit delay. 0 turns the fade off.")
   @runtimeProperty("ModSettings.min", "0.0")
@@ -185,35 +245,49 @@ public class NaturalFirstPersonConfig {
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
-  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "With Scanner Open")
   @runtimeProperty("ModSettings.description", "Shows the body view while the scanner is open. When off, the camera is handed back to the game.")
   public let bodyViewScanner: Bool = true;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
-  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.displayName", "With Ranged Weapon")
+  @runtimeProperty("ModSettings.description", "Shows the body view while a ranged weapon is drawn. When off, the camera is handed back to the game.")
+  public let bodyViewRangedWeapon: Bool = false;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Body View")
+  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.displayName", "With Melee Weapon")
+  @runtimeProperty("ModSettings.description", "Shows the body view while a melee weapon is drawn. When off, the camera is handed back to the game.")
+  public let bodyViewMeleeWeapon: Bool = false;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Body View")
+  @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "In Combat")
   @runtimeProperty("ModSettings.description", "Shows the body view while in combat. When off, the camera is handed back to the game.")
   public let bodyViewInCombat: Bool = true;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
-  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "In Cover")
   @runtimeProperty("ModSettings.description", "Shows the body view while in cover. When off, the camera is handed back to the game.")
   public let bodyViewInCover: Bool = true;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look")
-  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Free Look")
   @runtimeProperty("ModSettings.description", "Hold the free look key to turn your head without turning your body.")
   public let freeLookEnabled: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look")
-  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Mouse Sensitivity (Percent)")
   @runtimeProperty("ModSettings.description", "How fast the head turns with the mouse. 100 roughly matches the game's own mouse sensitivity 3.")
   @runtimeProperty("ModSettings.min", "10")
@@ -223,7 +297,7 @@ public class NaturalFirstPersonConfig {
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look")
-  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Stick Speed (Degrees Per Second)")
   @runtimeProperty("ModSettings.description", "How fast the head turns with the stick fully pushed.")
   @runtimeProperty("ModSettings.min", "20")
@@ -233,7 +307,7 @@ public class NaturalFirstPersonConfig {
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look")
-  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Stick Deadzone (Percent)")
   @runtimeProperty("ModSettings.description", "Stick movement below this share is ignored.")
   @runtimeProperty("ModSettings.min", "0")
@@ -243,7 +317,7 @@ public class NaturalFirstPersonConfig {
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look")
-  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Head Turn (Degrees)")
   @runtimeProperty("ModSettings.description", "How far the head turns to each side without a weapon.")
   @runtimeProperty("ModSettings.min", "30")
@@ -253,7 +327,7 @@ public class NaturalFirstPersonConfig {
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look")
-  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Head Turn With Weapon (Degrees)")
   @runtimeProperty("ModSettings.description", "How far the head turns to each side with a weapon drawn.")
   @runtimeProperty("ModSettings.min", "15")
@@ -263,7 +337,7 @@ public class NaturalFirstPersonConfig {
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look")
-  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Look Up (Degrees)")
   @runtimeProperty("ModSettings.description", "How far up you can look. Turning the head reduces it.")
   @runtimeProperty("ModSettings.min", "20")
@@ -273,7 +347,7 @@ public class NaturalFirstPersonConfig {
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look")
-  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Look Down (Degrees)")
   @runtimeProperty("ModSettings.description", "How far down you can look. Turning the head reduces it.")
   @runtimeProperty("ModSettings.min", "20")
@@ -283,7 +357,7 @@ public class NaturalFirstPersonConfig {
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look")
-  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Look Down With Weapon (Degrees)")
   @runtimeProperty("ModSettings.description", "How far down you can look with a weapon drawn. Turning the head reduces it.")
   @runtimeProperty("ModSettings.min", "20")
@@ -293,7 +367,7 @@ public class NaturalFirstPersonConfig {
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look")
-  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Smoothness (Seconds)")
   @runtimeProperty("ModSettings.description", "0 follows input directly. Higher values ease the head movement.")
   @runtimeProperty("ModSettings.min", "0.0")
@@ -303,7 +377,7 @@ public class NaturalFirstPersonConfig {
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look")
-  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Return Time (Seconds)")
   @runtimeProperty("ModSettings.description", "How long the head takes to return after releasing the key. 0 snaps back.")
   @runtimeProperty("ModSettings.min", "0.0")
@@ -313,70 +387,70 @@ public class NaturalFirstPersonConfig {
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look Situations")
-  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.category.order", "6")
   @runtimeProperty("ModSettings.displayName", "While Crouching")
   @runtimeProperty("ModSettings.description", "Allows free look while crouching. Only applies when free look is on.")
   public let freeLookCrouching: Bool = true;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look Situations")
-  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.category.order", "6")
   @runtimeProperty("ModSettings.displayName", "While Sprinting")
   @runtimeProperty("ModSettings.description", "Allows free look while sprinting. Only applies when free look is on.")
   public let freeLookSprinting: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look Situations")
-  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.category.order", "6")
   @runtimeProperty("ModSettings.displayName", "In The Air")
   @runtimeProperty("ModSettings.description", "Allows free look while jumping or falling. Only applies when free look is on.")
   public let freeLookInAir: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look Situations")
-  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.category.order", "6")
   @runtimeProperty("ModSettings.displayName", "With Scanner Open")
   @runtimeProperty("ModSettings.description", "Allows free look while the scanner is open. Only applies when free look is on.")
   public let freeLookScanner: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look Situations")
-  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.category.order", "6")
   @runtimeProperty("ModSettings.displayName", "With Ranged Weapon")
   @runtimeProperty("ModSettings.description", "Allows free look while a ranged weapon is drawn. Only applies when free look is on.")
   public let freeLookRangedWeapon: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look Situations")
-  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.category.order", "6")
   @runtimeProperty("ModSettings.displayName", "With Melee Weapon")
   @runtimeProperty("ModSettings.description", "Allows free look while a melee weapon is drawn. Only applies when free look is on.")
   public let freeLookMeleeWeapon: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look Situations")
-  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.category.order", "6")
   @runtimeProperty("ModSettings.displayName", "While Aiming")
   @runtimeProperty("ModSettings.description", "Allows free look while aiming down sights. Only applies when free look is on.")
   public let freeLookAiming: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look Situations")
-  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.category.order", "6")
   @runtimeProperty("ModSettings.displayName", "In Combat")
   @runtimeProperty("ModSettings.description", "Allows free look while in combat. Only applies when free look is on.")
   public let freeLookInCombat: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look Situations")
-  @runtimeProperty("ModSettings.category.order", "5")
+  @runtimeProperty("ModSettings.category.order", "6")
   @runtimeProperty("ModSettings.displayName", "In Cover")
   @runtimeProperty("ModSettings.description", "Allows free look while in cover. Only applies when free look is on.")
   public let freeLookInCover: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Debug")
-  @runtimeProperty("ModSettings.category.order", "6")
+  @runtimeProperty("ModSettings.category.order", "7")
   @runtimeProperty("ModSettings.displayName", "Debug HUD")
   @runtimeProperty("ModSettings.description", "Shows the internal state on screen. Requires Codeware.")
   public let debugHud: Bool = false;

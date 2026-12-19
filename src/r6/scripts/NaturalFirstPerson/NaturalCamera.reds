@@ -11,6 +11,7 @@ public class NaturalCamera {
   private let walkShare: Float;
   private let runShare: Float;
   private let crouchProgress: Float;
+  private let weaponProgress: Float;
   private let lastPlayerPosition: Vector4;
   private let hasPlayerPosition: Bool;
 
@@ -80,7 +81,7 @@ public class NaturalCamera {
       return;
     }
 
-    this.TrackMovement(player, situation.crouched, delta);
+    this.TrackShares(player, situation, delta);
     let landingHeld = this.landing.Track(situation.inAir, config.bodyViewLandingDelay, config.bodyViewLandingFade, situation.cameraAvailable, delta);
     let exitHeld = this.vehicleExit.Track(situation.inVehicle, config.bodyViewVehicleExitDelay, config.bodyViewVehicleExitFade, situation.cameraAvailable, delta);
     let bodyHeld = situation.weaponGuard || landingHeld || exitHeld;
@@ -177,7 +178,7 @@ public class NaturalCamera {
     }
   }
 
-  private func TrackMovement(player: ref<PlayerPuppet>, crouched: Bool, delta: Float) -> Void {
+  private func TrackShares(player: ref<PlayerPuppet>, situation: NaturalSituation, delta: Float) -> Void {
     let position = player.GetWorldPosition();
     if this.hasPlayerPosition && delta > 0.0 {
       let moveX = position.X - this.lastPlayerPosition.X;
@@ -191,7 +192,9 @@ public class NaturalCamera {
     this.walkShare = NaturalMath.SmoothRamp(this.speed / NaturalCamera.FullWalkSpeed());
     this.runShare = NaturalMath.SmoothRamp((this.speed - NaturalCamera.RunStartSpeed()) / (NaturalCamera.FullRunSpeed() - NaturalCamera.RunStartSpeed()));
     let crouchStep = delta / NaturalCamera.CrouchFadeTime();
-    this.crouchProgress = crouched ? MinF(1.0, this.crouchProgress + crouchStep) : MaxF(0.0, this.crouchProgress - crouchStep);
+    this.crouchProgress = situation.crouched ? MinF(1.0, this.crouchProgress + crouchStep) : MaxF(0.0, this.crouchProgress - crouchStep);
+    let weaponStep = delta / NaturalBodyView.HolsterFadeTime();
+    this.weaponProgress = situation.wielding ? MinF(1.0, this.weaponProgress + weaponStep) : MaxF(0.0, this.weaponProgress - weaponStep);
   }
 
   private func StartFreeLook(input: ref<NaturalInput>) -> Void {
@@ -217,10 +220,10 @@ public class NaturalCamera {
     let eye = engineEye;
     let sideShift = 0.0;
     let reach = 0.0;
-    if !freeLooking || !situation.wielding {
+    if !freeLooking || !situation.weaponGuard {
       let gazeEngineEye = NaturalEngineEye.Offset(gazePitch, verticalFov);
-      let crouchShare = NaturalMath.SmoothRamp(this.crouchProgress);
-      let head = NaturalHead.Pose(config, gazePitch, gazeTurn, crouchShare, this.walkShare, this.runShare);
+      let shares = NaturalHeadShares(NaturalMath.SmoothRamp(this.crouchProgress), this.walkShare, this.runShare, NaturalMath.SmoothRamp(this.weaponProgress));
+      let head = NaturalHead.Pose(config, gazePitch, gazeTurn, shares);
       eye = NaturalMath.Lerp(gazeEngineEye, NaturalPlaneOffset(head.forward, head.up), weight);
       sideShift = head.side * weight;
       reach = head.reach * weight;
