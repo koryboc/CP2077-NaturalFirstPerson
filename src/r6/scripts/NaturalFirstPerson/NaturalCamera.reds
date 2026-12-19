@@ -4,13 +4,13 @@ public class NaturalCamera {
   private let mount: ref<NaturalCameraMount>;
   private let body: ref<NaturalBodyView>;
   private let freeLook: ref<NaturalFreeLook>;
+  private let landing: ref<NaturalBodyReturn>;
+  private let vehicleExit: ref<NaturalBodyReturn>;
   private let headEngaged: Bool;
   private let speed: Float;
   private let walkShare: Float;
   private let runShare: Float;
   private let crouchProgress: Float;
-  private let landing: Bool;
-  private let landingWait: Float;
   private let lastPlayerPosition: Vector4;
   private let hasPlayerPosition: Bool;
 
@@ -25,6 +25,8 @@ public class NaturalCamera {
     camera.mount = new NaturalCameraMount();
     camera.body = new NaturalBodyView();
     camera.freeLook = new NaturalFreeLook();
+    camera.landing = new NaturalBodyReturn();
+    camera.vehicleExit = new NaturalBodyReturn();
     camera.body.Reset();
     camera.freeLook.Reset();
     return camera;
@@ -66,7 +68,8 @@ public class NaturalCamera {
     this.mount.Unbind();
     this.hasPlayerPosition = false;
     this.speed = 0.0;
-    this.landing = false;
+    this.landing.Reset();
+    this.vehicleExit.Reset();
   }
 
   public func Update(player: ref<PlayerPuppet>, situation: NaturalSituation, config: ref<NaturalFirstPersonConfig>, input: ref<NaturalInput>, delta: Float) -> Void {
@@ -78,9 +81,15 @@ public class NaturalCamera {
     }
 
     this.TrackMovement(player, situation.crouched, delta);
-    let landingHeld = this.TrackLanding(situation, config, delta);
-    let bodyHeld = situation.weaponGuard || landingHeld;
-    let fadeTime = landingHeld ? config.bodyViewLandingFade : NaturalBodyView.HolsterFadeTime();
+    let landingHeld = this.landing.Track(situation.inAir, config.bodyViewLandingDelay, config.bodyViewLandingFade, situation.cameraAvailable, delta);
+    let exitHeld = this.vehicleExit.Track(situation.inVehicle, config.bodyViewVehicleExitDelay, config.bodyViewVehicleExitFade, situation.cameraAvailable, delta);
+    let bodyHeld = situation.weaponGuard || landingHeld || exitHeld;
+    let fadeTime = NaturalBodyView.HolsterFadeTime();
+    if landingHeld {
+      fadeTime = config.bodyViewLandingFade;
+    } else if exitHeld {
+      fadeTime = config.bodyViewVehicleExitFade;
+    }
     this.body.Update(situation.cameraAvailable, bodyHeld, fadeTime, delta);
     let freeLookAllowed = situation.cameraAvailable && NaturalSituationReader.FreeLookAllowed(situation, config);
 
@@ -152,8 +161,10 @@ public class NaturalCamera {
       let body: array<String>;
       ArrayPush(body, this.headEngaged ? "head engaged" : "head idle");
       ArrayPush(body, "weight " + FloatToStringPrec(this.body.Weight(), 2));
-      if this.landing {
+      if this.landing.IsWaiting() {
         ArrayPush(body, "landing");
+      } else if this.vehicleExit.IsWaiting() {
+        ArrayPush(body, "vehicle exit");
       } else if this.body.IsFading() {
         ArrayPush(body, "fading");
       }
@@ -181,22 +192,6 @@ public class NaturalCamera {
     this.runShare = NaturalMath.SmoothRamp((this.speed - NaturalCamera.RunStartSpeed()) / (NaturalCamera.FullRunSpeed() - NaturalCamera.RunStartSpeed()));
     let crouchStep = delta / NaturalCamera.CrouchFadeTime();
     this.crouchProgress = crouched ? MinF(1.0, this.crouchProgress + crouchStep) : MaxF(0.0, this.crouchProgress - crouchStep);
-  }
-
-  private func TrackLanding(situation: NaturalSituation, config: ref<NaturalFirstPersonConfig>, delta: Float) -> Bool {
-    if situation.inAir {
-      this.landing = config.bodyViewLandingDelay > 0.0 || config.bodyViewLandingFade > 0.0;
-      this.landingWait = config.bodyViewLandingDelay;
-      return false;
-    }
-    if !this.landing || !situation.cameraAvailable {
-      return false;
-    }
-    this.landingWait -= delta;
-    if this.landingWait <= 0.0 {
-      this.landing = false;
-    }
-    return true;
   }
 
   private func StartFreeLook(input: ref<NaturalInput>) -> Void {

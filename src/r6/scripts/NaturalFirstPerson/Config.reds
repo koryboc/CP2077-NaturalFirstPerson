@@ -151,7 +151,7 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.min", "0.0")
   @runtimeProperty("ModSettings.max", "3.0")
   @runtimeProperty("ModSettings.step", "0.1")
-  public let bodyViewLandingDelay: Float = 0.0;
+  public let bodyViewLandingDelay: Float = 0.6;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
@@ -161,7 +161,27 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.min", "0.0")
   @runtimeProperty("ModSettings.max", "2.0")
   @runtimeProperty("ModSettings.step", "0.05")
-  public let bodyViewLandingFade: Float = 0.0;
+  public let bodyViewLandingFade: Float = 0.15;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Body View")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Vehicle Exit Delay (Seconds)")
+  @runtimeProperty("ModSettings.description", "How long the body view stays hidden after getting out of a vehicle. 0 turns the delay off.")
+  @runtimeProperty("ModSettings.min", "0.0")
+  @runtimeProperty("ModSettings.max", "2.0")
+  @runtimeProperty("ModSettings.step", "0.1")
+  public let bodyViewVehicleExitDelay: Float = 0.6;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Body View")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Vehicle Exit Fade (Seconds)")
+  @runtimeProperty("ModSettings.description", "How long the body view takes to fade back in after the vehicle exit delay. 0 turns the fade off.")
+  @runtimeProperty("ModSettings.min", "0.0")
+  @runtimeProperty("ModSettings.max", "2.0")
+  @runtimeProperty("ModSettings.step", "0.05")
+  public let bodyViewVehicleExitFade: Float = 0.15;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")

@@ -26,6 +26,7 @@ public struct NaturalSituation {
   public let inCombat: Bool;
   public let inCover: Bool;
   public let inWorkspot: Bool;
+  public let inVehicle: Bool;
   public let perspective: NaturalPerspective;
 }
 
@@ -62,9 +63,9 @@ public class NaturalSituationReader {
     situation.inCombat = board.GetInt(states.Combat) == EnumInt(gamePSMCombat.InCombat);
     situation.inCover = board.GetBool(states.UsingCover);
     situation.inWorkspot = GameInstance.GetWorkspotSystem(player.GetGame()).IsActorInWorkspot(player);
+    situation.inVehicle = board.GetInt(states.Vehicle) != 0 || IsDefined(GetMountedVehicle(player));
     situation.perspective = NaturalThirdPersonPerspective(player.GetGame());
-    let thirdPerson = Equals(situation.perspective, NaturalPerspective.ThirdPerson) || Equals(situation.perspective, NaturalPerspective.Transition);
-    situation.handOverReason = NaturalSituationReader.HandOverReason(player, board, states, movement, situation.inWorkspot, thirdPerson);
+    situation.handOverReason = NaturalSituationReader.HandOverReason(player, board, states, movement, situation);
     if StrLen(situation.handOverReason) == 0 {
       situation.handOverReason = NaturalSituationReader.BodyViewOffReason(situation, config);
     }
@@ -141,18 +142,18 @@ public class NaturalSituationReader {
     return this.weaponGuard;
   }
 
-  private static func HandOverReason(player: ref<PlayerPuppet>, board: ref<IBlackboard>, states: ref<PlayerStateMachineDef>, movement: Int32, inWorkspot: Bool, thirdPerson: Bool) -> String {
+  private static func HandOverReason(player: ref<PlayerPuppet>, board: ref<IBlackboard>, states: ref<PlayerStateMachineDef>, movement: Int32, situation: NaturalSituation) -> String {
     let sceneTier = board.GetInt(states.SceneTier);
     if sceneTier < 1 || sceneTier > 2 {
       return "scene";
     }
-    if thirdPerson {
+    if Equals(situation.perspective, NaturalPerspective.ThirdPerson) || Equals(situation.perspective, NaturalPerspective.Transition) {
       return "third person";
     }
     if board.GetInt(states.Vitals) != EnumInt(gamePSMVitals.Alive) {
       return "not alive";
     }
-    if board.GetInt(states.Vehicle) != 0 || IsDefined(GetMountedVehicle(player)) {
+    if situation.inVehicle {
       return "vehicle";
     }
     if EntityID.IsDefined(board.GetEntityID(states.EntityIDVehicleRemoteControlled)) {
@@ -191,7 +192,7 @@ public class NaturalSituationReader {
     if NaturalSituationReader.KnockedDown(movement) || board.GetInt(states.Landing) > 1 || StatusEffectSystem.ObjectHasStatusEffectOfType(player, gamedataStatusEffectType.VehicleKnockdown) {
       return "knocked down";
     }
-    if inWorkspot && !NaturalSituationReader.Climbing(movement) {
+    if situation.inWorkspot && !NaturalSituationReader.Climbing(movement) {
       return "workspot";
     }
     return "";

@@ -31,3 +31,32 @@ public class NaturalBodyView {
     }
   }
 }
+
+public class NaturalBodyReturn {
+  private let waiting: Bool;
+  private let wait: Float;
+
+  public func IsWaiting() -> Bool {
+    return this.waiting;
+  }
+
+  public func Reset() -> Void {
+    this.waiting = false;
+  }
+
+  public func Track(triggered: Bool, delay: Float, fade: Float, cameraAllowed: Bool, delta: Float) -> Bool {
+    if triggered {
+      this.waiting = delay > 0.0 || fade > 0.0;
+      this.wait = delay;
+      return false;
+    }
+    if !this.waiting || !cameraAllowed {
+      return false;
+    }
+    this.wait -= delta;
+    if this.wait <= 0.0 {
+      this.waiting = false;
+    }
+    return true;
+  }
+}

@@ -67,8 +67,10 @@ Mod Settings > Natural First Person:
   - While crouching: on
   - While sprinting: on
   - In the air: on
-  - Landing delay: 0 seconds, off
-  - Landing fade: 0 seconds, off
+  - Landing delay: 0.6 seconds
+  - Landing fade: 0.15 seconds
+  - Vehicle exit delay: 0.6 seconds
+  - Vehicle exit fade: 0.15 seconds
   - With scanner open: on
   - In combat: on
   - In cover: on
