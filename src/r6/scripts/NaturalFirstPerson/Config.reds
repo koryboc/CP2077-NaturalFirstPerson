@@ -260,9 +260,23 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
   @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.displayName", "    While Aiming")
+  @runtimeProperty("ModSettings.description", "Keeps the body view while aiming a ranged weapon. Only applies when With Ranged Weapon is on.")
+  public let bodyViewRangedAiming: Bool = false;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Body View")
+  @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "With Melee Weapon")
   @runtimeProperty("ModSettings.description", "Shows the body view while a melee weapon is drawn. When off, the camera is handed back to the game.")
   public let bodyViewMeleeWeapon: Bool = false;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Body View")
+  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.displayName", "    While Aiming")
+  @runtimeProperty("ModSettings.description", "Keeps the body view while aiming a melee weapon. Only applies when With Melee Weapon is on.")
+  public let bodyViewMeleeAiming: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")

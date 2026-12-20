@@ -54,12 +54,12 @@ public class NaturalSituationReader {
     let locomotion = board.GetInt(states.Locomotion);
     let movement = board.GetInt(states.LocomotionDetailed);
     let upperBody = board.GetInt(states.UpperBody);
+    situation.aiming = upperBody == EnumInt(gamePSMUpperBodyStates.Aim);
     situation.weaponGuard = this.TrackWeapon(situation, upperBody, config);
     situation.crouched = locomotion == EnumInt(gamePSMLocomotionStates.Crouch);
     situation.sprinting = locomotion == EnumInt(gamePSMLocomotionStates.Sprint);
     situation.inAir = NaturalSituationReader.InAir(locomotion, movement);
     situation.scanning = board.GetInt(states.Vision) == EnumInt(gamePSMVision.Focus);
-    situation.aiming = upperBody == EnumInt(gamePSMUpperBodyStates.Aim);
     situation.inCombat = board.GetInt(states.Combat) == EnumInt(gamePSMCombat.InCombat);
     situation.inCover = board.GetBool(states.UsingCover);
     situation.inWorkspot = GameInstance.GetWorkspotSystem(player.GetGame()).IsActorInWorkspot(player);
@@ -137,7 +137,9 @@ public class NaturalSituationReader {
   }
 
   private func TrackWeapon(situation: NaturalSituation, upperBody: Int32, config: ref<NaturalFirstPersonConfig>) -> Bool {
-    let guarded = (situation.rangedWeapon && !config.bodyViewRangedWeapon) || (situation.meleeWeapon && !config.bodyViewMeleeWeapon);
+    let rangedShown = config.bodyViewRangedWeapon && (!situation.aiming || config.bodyViewRangedAiming);
+    let meleeShown = config.bodyViewMeleeWeapon && (!situation.aiming || config.bodyViewMeleeAiming);
+    let guarded = (situation.rangedWeapon && !rangedShown) || (situation.meleeWeapon && !meleeShown);
     let handsReady = upperBody == EnumInt(gamePSMUpperBodyStates.Default) || upperBody == EnumInt(gamePSMUpperBodyStates.ForceEmptyHands);
     this.weaponGuard = guarded || (this.weaponGuard && !handsReady);
     return this.weaponGuard;

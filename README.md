@@ -80,7 +80,9 @@ Mod Settings > Natural First Person:
   - Vehicle exit fade: 0.15 seconds
   - With scanner open: on
   - With ranged weapon: off
+    - While aiming: off
   - With melee weapon: off
+    - While aiming: off
   - In combat: on
   - In cover: on
 - **Free look**
