@@ -271,7 +271,7 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.category", "Body View")
   @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "    While Aiming")
-  @runtimeProperty("ModSettings.description", "Keeps the body view while aiming a ranged weapon. Only applies when With Ranged Weapon is on.")
+  @runtimeProperty("ModSettings.description", "Keeps the body view while aiming a ranged weapon. Only applies when With Ranged Weapon is on. Turning this on breaks aiming, once the body view kicks in, shots no longer land where you aim.")
   public let bodyViewRangedAiming: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
@@ -285,7 +285,7 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.category", "Body View")
   @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "    While Aiming")
-  @runtimeProperty("ModSettings.description", "Keeps the body view while aiming a melee weapon. Only applies when With Melee Weapon is on.")
+  @runtimeProperty("ModSettings.description", "Keeps the body view while aiming a melee weapon. Only applies when With Melee Weapon is on. Turning this on breaks aiming, once the body view kicks in, thrown knives no longer land where you aim.")
   public let bodyViewMeleeAiming: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
@@ -301,6 +301,27 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.displayName", "In Cover")
   @runtimeProperty("ModSettings.description", "Shows the body view while in cover. When off, the camera is handed back to the game.")
   public let bodyViewInCover: Bool = true;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Body View")
+  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.displayName", "While Carrying A Body")
+  @runtimeProperty("ModSettings.description", "Shows the body view while carrying a body. When off, the camera is handed back to the game. Turning this on can lead to unwanted behavior.")
+  public let bodyViewCarryingBody: Bool = false;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Body View")
+  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.displayName", "In Workspots")
+  @runtimeProperty("ModSettings.description", "Shows the body view while V is in a workspot, such as sitting or animations from other mods. When off, the camera is handed back to the game. Turning this on can lead to unwanted behavior.")
+  public let bodyViewInWorkspot: Bool = false;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Body View")
+  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.displayName", "In Scenes")
+  @runtimeProperty("ModSettings.description", "Shows the body view during scenes. When off, the camera is handed back to the game. Turning this on can lead to unwanted behavior.")
+  public let bodyViewInScene: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Free Look")

@@ -15,6 +15,8 @@ public struct NaturalSituation {
   public let inCombat: Bool;
   public let inCover: Bool;
   public let inWorkspot: Bool;
+  public let carryingBody: Bool;
+  public let inScene: Bool;
   public let inVehicle: Bool;
   public let cameraDistance: Float;
 }
@@ -53,7 +55,10 @@ public class NaturalSituationReader {
     situation.scanning = board.GetInt(states.Vision) == EnumInt(gamePSMVision.Focus);
     situation.inCombat = board.GetInt(states.Combat) == EnumInt(gamePSMCombat.InCombat);
     situation.inCover = board.GetBool(states.UsingCover);
-    situation.inWorkspot = GameInstance.GetWorkspotSystem(player.GetGame()).IsActorInWorkspot(player);
+    situation.inWorkspot = GameInstance.GetWorkspotSystem(player.GetGame()).IsActorInWorkspot(player) && !NaturalSituationReader.Climbing(movement);
+    situation.carryingBody = board.GetInt(states.BodyCarrying) > 0;
+    let sceneTier = board.GetInt(states.SceneTier);
+    situation.inScene = sceneTier < 1 || sceneTier > 2;
     situation.inVehicle = board.GetInt(states.Vehicle) != 0 || IsDefined(GetMountedVehicle(player));
     situation.cameraDistance = NaturalSituationReader.CameraDistance(player);
     situation.handOverReason = NaturalSituationReader.HandOverReason(player, board, states, movement, situation);
@@ -107,8 +112,14 @@ public class NaturalSituationReader {
     if situation.inCover {
       ArrayPush(states, "in cover");
     }
+    if situation.carryingBody {
+      ArrayPush(states, "carrying body");
+    }
     if situation.inWorkspot {
       ArrayPush(states, "in workspot");
+    }
+    if situation.inScene {
+      ArrayPush(states, "in scene");
     }
     rows.List("Player", states);
     if situation.cameraDistance >= 0.0 {
@@ -126,10 +137,6 @@ public class NaturalSituationReader {
   }
 
   private static func HandOverReason(player: ref<PlayerPuppet>, board: ref<IBlackboard>, states: ref<PlayerStateMachineDef>, movement: Int32, situation: NaturalSituation) -> String {
-    let sceneTier = board.GetInt(states.SceneTier);
-    if sceneTier < 1 || sceneTier > 2 {
-      return "scene";
-    }
     if board.GetInt(states.Vitals) != EnumInt(gamePSMVitals.Alive) {
       return "not alive";
     }
@@ -160,9 +167,6 @@ public class NaturalSituationReader {
     if board.GetInt(states.Takedown) > 0 {
       return "takedown";
     }
-    if board.GetInt(states.BodyCarrying) > 0 {
-      return "carrying body";
-    }
     if board.GetInt(states.Consumable) != 0 {
       return "consuming";
     }
@@ -171,9 +175,6 @@ public class NaturalSituationReader {
     }
     if NaturalSituationReader.KnockedDown(movement) || board.GetInt(states.Landing) > 1 || StatusEffectSystem.ObjectHasStatusEffectOfType(player, gamedataStatusEffectType.VehicleKnockdown) {
       return "knocked down";
-    }
-    if situation.inWorkspot && !NaturalSituationReader.Climbing(movement) {
-      return "workspot";
     }
     if situation.cameraDistance > NaturalSituationReader.OutsideHeadDistance() {
       return "camera outside the head";
@@ -199,6 +200,15 @@ public class NaturalSituationReader {
     }
     if situation.inCover && !config.bodyViewInCover {
       return "in cover";
+    }
+    if situation.carryingBody && !config.bodyViewCarryingBody {
+      return "carrying body";
+    }
+    if situation.inWorkspot && !config.bodyViewInWorkspot {
+      return "workspot";
+    }
+    if situation.inScene && !config.bodyViewInScene {
+      return "scene";
     }
     return "";
   }

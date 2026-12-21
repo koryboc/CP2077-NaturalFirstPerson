@@ -96,6 +96,9 @@ Both need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-load
 | &nbsp;&nbsp;&nbsp;&nbsp;While Aiming | off |
 | In Combat | on |
 | In Cover | on |
+| While Carrying A Body | off |
+| In Workspots | off |
+| In Scenes | off |
 
 | Free Look | Default |
 | --- | --- |

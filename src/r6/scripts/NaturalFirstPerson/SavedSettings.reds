@@ -36,6 +36,9 @@ public class NaturalSavedSettings {
   public persistent let bodyViewMeleeAiming: Bool;
   public persistent let bodyViewInCombat: Bool;
   public persistent let bodyViewInCover: Bool;
+  public persistent let bodyViewCarryingBody: Bool;
+  public persistent let bodyViewInWorkspot: Bool;
+  public persistent let bodyViewInScene: Bool;
   public persistent let freeLookEnabled: Bool;
   public persistent let freeLookMouseSensitivity: Int32;
   public persistent let freeLookStickSpeed: Float;
@@ -93,6 +96,9 @@ public class NaturalSavedSettings {
     this.bodyViewMeleeAiming = config.bodyViewMeleeAiming;
     this.bodyViewInCombat = config.bodyViewInCombat;
     this.bodyViewInCover = config.bodyViewInCover;
+    this.bodyViewCarryingBody = config.bodyViewCarryingBody;
+    this.bodyViewInWorkspot = config.bodyViewInWorkspot;
+    this.bodyViewInScene = config.bodyViewInScene;
     this.freeLookEnabled = config.freeLookEnabled;
     this.freeLookMouseSensitivity = config.freeLookMouseSensitivity;
     this.freeLookStickSpeed = config.freeLookStickSpeed;
@@ -150,6 +156,9 @@ public class NaturalSavedSettings {
     config.bodyViewMeleeAiming = this.bodyViewMeleeAiming;
     config.bodyViewInCombat = this.bodyViewInCombat;
     config.bodyViewInCover = this.bodyViewInCover;
+    config.bodyViewCarryingBody = this.bodyViewCarryingBody;
+    config.bodyViewInWorkspot = this.bodyViewInWorkspot;
+    config.bodyViewInScene = this.bodyViewInScene;
     config.freeLookEnabled = this.freeLookEnabled;
     config.freeLookMouseSensitivity = this.freeLookMouseSensitivity;
     config.freeLookStickSpeed = this.freeLookStickSpeed;
