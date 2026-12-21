@@ -37,12 +37,13 @@ The head turns around the neck, so the view shifts a little to the side, just li
 
 ### Hotkeys
 
-| Action | Default |
-| --- | --- |
-| Toggle mod on/off | Delete |
-| Free look (hold) | Mouse button 4, only while free look is enabled |
+| Action | Default | Setting |
+| --- | --- | --- |
+| Toggle mod on/off | Delete | **General**, only while **Enabled** is on |
+| Free look (hold) | Mouse button 4 | **Free Look**, only while **Free Look** is on |
+| Show or hide the Debug HUD | End | **Debug**, only while **Debug Hotkey** is on |
 
-Both need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader). You can change them under **Mod Settings > Natural First Person > Hotkeys**. The toggle only lasts until you restart the game and doesn't touch the **Enabled** setting.
+All of them need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader). Each key sits next to the switch it belongs to under **Mod Settings > Natural First Person**. The toggle doesn't touch the **Enabled** setting, and the Debug HUD key doesn't touch the **Debug HUD** setting.
 
 ### Settings
 
@@ -51,10 +52,6 @@ Both need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-load
 | General | Default |
 | --- | --- |
 | Enabled | on |
-
-| Hotkeys | Default |
-| --- | --- |
-| Free Look (Hold) | mouse button 4 |
 | Toggle Mod | Delete |
 
 | Head Model | Default |
@@ -103,6 +100,7 @@ Both need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-load
 | Free Look | Default |
 | --- | --- |
 | Free Look | off |
+| Free Look (Hold) | mouse button 4 |
 | Mouse Sensitivity | 100 percent |
 | Stick Speed | 90 degrees per second |
 | Stick Deadzone | 10 percent |
@@ -129,6 +127,8 @@ Both need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-load
 | Debug | Default |
 | --- | --- |
 | Debug HUD | off, needs [Codeware](https://github.com/psiberx/cp2077-codeware) |
+| Debug Hotkey | off |
+| Toggle Debug HUD | End |
 
 The **Debug HUD** shows a panel on the left side of the screen with what the mod is doing right now. As long as the **Camera** row says **owned**, the mod moves the camera. If it says anything else, **Natural First Person** does nothing at that moment, so any problem you see right then comes from somewhere else, most likely another mod. The row also tells you why the camera was handed back. Third person from other mods is detected by how far the active camera is from V's eyes, which the **Perspective** row shows. When that kicks in, the **Camera** row says **handed back, camera outside the head**.
 

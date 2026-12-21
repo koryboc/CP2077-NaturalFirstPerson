@@ -18,6 +18,8 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
   private let inMenu: Bool;
   private let inPhotoMode: Bool;
   private let toggledOff: Bool;
+  private let lastDebugSetting: Bool;
+  private let debugVisible: Bool;
   private let lastTime: Float;
 
   public static func Lookup(game: GameInstance) -> ref<NaturalFirstPersonSystem> {
@@ -59,6 +61,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     }
     player.RegisterInputListener(this, n"NaturalFirstPerson_FreeLook");
     player.RegisterInputListener(this, n"NaturalFirstPerson_Toggle");
+    player.RegisterInputListener(this, n"NaturalFirstPerson_Debug");
 
     let blackboards = GameInstance.GetBlackboardSystem(this.GetGameInstance());
     let ui = blackboards.Get(GetAllBlackboardDefs().UI_System);
@@ -109,21 +112,33 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
 
   protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsumer) -> Bool {
     let name = ListenerAction.GetName(action);
-    let type = ListenerAction.GetType(action);
     if Equals(name, n"NaturalFirstPerson_Toggle") {
-      if ListenerAction.IsButtonJustReleased(action) {
-        this.toggledOff = !this.toggledOff;
-        if this.toggledOff {
-          this.Disable();
-        }
-        this.debug.Event(this.toggledOff ? "toggle: off" : "toggle: on");
-        this.Notify(this.toggledOff ? "Natural First Person: off" : "Natural First Person: on");
-      }
-      return false;
+      this.OnToggleKey(action);
+    } else if Equals(name, n"NaturalFirstPerson_FreeLook") {
+      this.OnFreeLookKey(action);
+    } else if Equals(name, n"NaturalFirstPerson_Debug") {
+      this.OnDebugKey(action);
     }
-    if !Equals(name, n"NaturalFirstPerson_FreeLook") || !this.IsEnabled() {
-      return false;
+    return false;
+  }
+
+  private func OnToggleKey(action: ListenerAction) -> Void {
+    if !this.config.enabled || !ListenerAction.IsButtonJustReleased(action) {
+      return;
     }
+    this.toggledOff = !this.toggledOff;
+    if this.toggledOff {
+      this.Disable();
+    }
+    this.debug.Event(this.toggledOff ? "toggle: off" : "toggle: on");
+    this.Notify(this.toggledOff ? "Natural First Person: off" : "Natural First Person: on");
+  }
+
+  private func OnFreeLookKey(action: ListenerAction) -> Void {
+    if !this.IsEnabled() || !this.config.freeLookEnabled {
+      return;
+    }
+    let type = ListenerAction.GetType(action);
     if Equals(type, gameinputActionType.BUTTON_PRESSED) {
       this.input.ReadInvert(this.GetGameInstance());
       this.camera.RequestFreeLook();
@@ -133,7 +148,12 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
       this.camera.StopFreeLook(false, this.config.freeLookReturnTime);
       this.debug.Event("free look key up");
     }
-    return false;
+  }
+
+  private func OnDebugKey(action: ListenerAction) -> Void {
+    if this.config.debugHotkey && ListenerAction.IsButtonJustReleased(action) {
+      this.debugVisible = !this.debugVisible;
+    }
   }
 
   public func OnCameraAction(player: ref<PlayerPuppet>, action: ListenerAction, consumer: ListenerActionConsumer) -> Void {
@@ -230,7 +250,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
   }
 
   private func RefreshDebug() -> Void {
-    if !this.config.debugHud {
+    if !this.debugVisible {
       this.debug.Hide();
       return;
     }
@@ -261,6 +281,10 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
       this.configSource = "save";
     } else {
       this.configSource = "defaults";
+    }
+    if NotEquals(this.config.debugHud, this.lastDebugSetting) {
+      this.lastDebugSetting = this.config.debugHud;
+      this.debugVisible = this.config.debugHud;
     }
   }
 

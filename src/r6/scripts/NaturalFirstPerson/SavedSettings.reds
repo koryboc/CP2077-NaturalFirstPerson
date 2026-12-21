@@ -3,7 +3,6 @@ module NaturalFirstPerson
 public class NaturalSavedSettings {
   public persistent let saved: Bool;
   public persistent let enabled: Bool;
-  public persistent let naturalFirstPersonFreeLook: EInputKey;
   public persistent let naturalFirstPersonToggle: EInputKey;
   public persistent let headEyeAhead: Float;
   public persistent let headEyeAheadWalking: Float;
@@ -40,6 +39,7 @@ public class NaturalSavedSettings {
   public persistent let bodyViewInWorkspot: Bool;
   public persistent let bodyViewInScene: Bool;
   public persistent let freeLookEnabled: Bool;
+  public persistent let naturalFirstPersonFreeLook: EInputKey;
   public persistent let freeLookMouseSensitivity: Int32;
   public persistent let freeLookStickSpeed: Float;
   public persistent let freeLookStickDeadzonePercent: Int32;
@@ -63,7 +63,6 @@ public class NaturalSavedSettings {
   public func Capture(config: ref<NaturalFirstPersonConfig>) -> Void {
     this.saved = true;
     this.enabled = config.enabled;
-    this.naturalFirstPersonFreeLook = config.naturalFirstPersonFreeLook;
     this.naturalFirstPersonToggle = config.naturalFirstPersonToggle;
     this.headEyeAhead = config.headEyeAhead;
     this.headEyeAheadWalking = config.headEyeAheadWalking;
@@ -100,6 +99,7 @@ public class NaturalSavedSettings {
     this.bodyViewInWorkspot = config.bodyViewInWorkspot;
     this.bodyViewInScene = config.bodyViewInScene;
     this.freeLookEnabled = config.freeLookEnabled;
+    this.naturalFirstPersonFreeLook = config.naturalFirstPersonFreeLook;
     this.freeLookMouseSensitivity = config.freeLookMouseSensitivity;
     this.freeLookStickSpeed = config.freeLookStickSpeed;
     this.freeLookStickDeadzonePercent = config.freeLookStickDeadzonePercent;
@@ -123,7 +123,6 @@ public class NaturalSavedSettings {
 
   public func ApplyTo(config: ref<NaturalFirstPersonConfig>) -> Void {
     config.enabled = this.enabled;
-    config.naturalFirstPersonFreeLook = this.naturalFirstPersonFreeLook;
     config.naturalFirstPersonToggle = this.naturalFirstPersonToggle;
     config.headEyeAhead = this.headEyeAhead;
     config.headEyeAheadWalking = this.headEyeAheadWalking;
@@ -160,6 +159,7 @@ public class NaturalSavedSettings {
     config.bodyViewInWorkspot = this.bodyViewInWorkspot;
     config.bodyViewInScene = this.bodyViewInScene;
     config.freeLookEnabled = this.freeLookEnabled;
+    config.naturalFirstPersonFreeLook = this.naturalFirstPersonFreeLook;
     config.freeLookMouseSensitivity = this.freeLookMouseSensitivity;
     config.freeLookStickSpeed = this.freeLookStickSpeed;
     config.freeLookStickDeadzonePercent = this.freeLookStickDeadzonePercent;
