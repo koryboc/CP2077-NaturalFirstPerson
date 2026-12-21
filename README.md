@@ -12,7 +12,7 @@ It runs on **Cyber Engine Tweaks**, which I never thought was the right home for
 
 So I wrote my own from scratch. Nothing was carried over from the original. The head model, the way the game's own camera movement gets measured and replaced, free look, the weapon handling and the settings all work differently. It is pure [REDscript](https://github.com/jac3km4/redscript) and needs nothing else, [Mod Settings](https://github.com/jackhumbert/mod_settings), [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) and [Codeware](https://github.com/psiberx/cp2077-codeware) are optional. Since it only relies on the game's own scripting, a game patch is much less likely to break it.
 
-> **Do not use it together with [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/2675). Remove that mod before installing this one.**
+> **Do not use it together with [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/2675) or similar mods. Remove them before installing this one.**
 
 ## Features
 
@@ -26,7 +26,7 @@ So I wrote my own from scratch. Nothing was carried over from the original. The 
 
 ## Usage
 
-Install it and look down, the body view needs nothing else. With [Mod Settings](https://github.com/jackhumbert/mod_settings) installed, all settings are under **Mod Settings > Natural First Person** and take effect right away. Without it, the mod simply runs with its defaults. The hotkeys need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader).
+Install it and look down, the body view needs nothing else. With [Mod Settings](https://github.com/jackhumbert/mod_settings) installed, all settings are under **Mod Settings > Natural First Person** and take effect right away. Without it, the mod uses the values from your last save made with Mod Settings, or the defaults. The hotkeys need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader).
 
 ### Free look
 
@@ -135,7 +135,7 @@ Changes take effect right away.
 
 Optional:
 
-- [Mod Settings](https://github.com/jackhumbert/mod_settings) for the settings menu. Without it, the defaults above are used.
+- [Mod Settings](https://github.com/jackhumbert/mod_settings) for the settings menu. Without it, your values from the last save are used, or the defaults above.
 - [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) for the hotkeys. Without it, there are no hotkeys.
 - [Codeware](https://github.com/psiberx/cp2077-codeware), only needed for the **Debug HUD**.
 

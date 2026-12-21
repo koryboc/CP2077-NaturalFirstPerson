@@ -3,6 +3,8 @@ module NaturalFirstPerson
 public class NaturalFirstPersonSystem extends ScriptableSystem {
   private let player: wref<PlayerPuppet>;
   private let config: ref<NaturalFirstPersonConfig>;
+  private persistent let savedSettings: ref<NaturalSavedSettings>;
+  private let configSource: String;
   private let situationReader: ref<NaturalSituationReader>;
   private let input: ref<NaturalInput>;
   private let camera: ref<NaturalCamera>;
@@ -24,7 +26,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
   }
 
   private func OnAttach() -> Void {
-    this.config = new NaturalFirstPersonConfig();
+    this.ReadConfig();
     this.situationReader = new NaturalSituationReader();
     this.input = new NaturalInput();
     this.camera = NaturalCamera.Create();
@@ -41,7 +43,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
   }
 
   public cb func OnModSettingsChange() -> Void {
-    this.config = new NaturalFirstPersonConfig();
+    this.ReadConfig();
     this.debug.Event("settings changed");
     if !this.IsEnabled() {
       this.Disable();
@@ -50,6 +52,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
 
   public func OnPlayerAttached(player: ref<PlayerPuppet>) -> Void {
     this.player = player;
+    this.ReadConfig();
     for action in NaturalInput.CameraActions() {
       player.UnregisterInputListener(player, action);
       player.RegisterInputListener(player, action);
@@ -237,11 +240,28 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     }
     let rows = new NaturalDebugRows();
     rows.Add("Mod", !this.config.enabled ? "off in settings" : this.toggledOff ? "off by toggle" : "on");
+    rows.Add("Settings", "from " + this.configSource);
     this.camera.AddCameraRow(rows, this.lastSituation);
     NaturalSituationReader.AddPlayerRows(rows, this.lastSituation);
     this.camera.AddStatus(rows, this.config.freeLookEnabled, this.debug.CameraInputs());
     this.debug.AddTiming(rows);
     this.debug.Show(rows);
+  }
+
+  private func ReadConfig() -> Void {
+    this.config = new NaturalFirstPersonConfig();
+    if NaturalSettingsMenuAvailable() {
+      if !IsDefined(this.savedSettings) {
+        this.savedSettings = new NaturalSavedSettings();
+      }
+      this.savedSettings.Capture(this.config);
+      this.configSource = "Mod Settings";
+    } else if IsDefined(this.savedSettings) && this.savedSettings.saved {
+      this.savedSettings.ApplyTo(this.config);
+      this.configSource = "save";
+    } else {
+      this.configSource = "defaults";
+    }
   }
 
   private func IsEnabled() -> Bool {

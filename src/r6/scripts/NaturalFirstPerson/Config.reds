@@ -481,3 +481,9 @@ public func ListenNaturalSettings(listener: ref<IScriptable>, listen: Bool) -> V
 
 @if(!ModuleExists("ModSettingsModule"))
 public func ListenNaturalSettings(listener: ref<IScriptable>, listen: Bool) -> Void {}
+
+@if(ModuleExists("ModSettingsModule"))
+public func NaturalSettingsMenuAvailable() -> Bool = true;
+
+@if(!ModuleExists("ModSettingsModule"))
+public func NaturalSettingsMenuAvailable() -> Bool = false;
