@@ -20,6 +20,12 @@ public class NaturalCamera {
   private static func FullRunSpeed() -> Float = 4.0;
   private static func SpeedSmoothing() -> Float = 0.15;
   private static func CrouchFadeTime() -> Float = 0.4;
+  private static func EngageMargin() -> Float = 0.5;
+  private static func StartBlendAngle() -> Float = 10.0;
+
+  private static func StartAngle(config: ref<NaturalFirstPersonConfig>) -> Float {
+    return ClampF(config.bodyViewStartAngle, 10.0, 50.0);
+  }
 
   public static func Create() -> ref<NaturalCamera> {
     let camera = new NaturalCamera();
@@ -134,7 +140,8 @@ public class NaturalCamera {
     }
 
     let enginePitch = this.mount.EnginePitch();
-    this.headEngaged = this.headEngaged ? enginePitch < 0.0 : enginePitch < -0.5;
+    let startAngle = NaturalCamera.StartAngle(config);
+    this.headEngaged = this.headEngaged ? enginePitch < -startAngle + NaturalCamera.EngageMargin() : enginePitch < -startAngle;
     if !this.headEngaged {
       this.Release();
       return;
@@ -215,6 +222,9 @@ public class NaturalCamera {
     let gazePitch = freeLooking ? this.freeLook.Pitch() : enginePitch;
     let gazeTurn = freeLooking ? this.freeLook.Turn() : 0.0;
     let weight = this.body.Weight();
+    if !freeLooking {
+      weight *= NaturalMath.SmoothRamp((-gazePitch - NaturalCamera.StartAngle(config)) / NaturalCamera.StartBlendAngle());
+    }
     let verticalFov = this.mount.Fov();
     let engineEye = NaturalEngineEye.Offset(enginePitch, verticalFov);
 

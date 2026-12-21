@@ -21,6 +21,7 @@ public class NaturalSavedSettings {
   public persistent let weaponChinTuckCrouching: Float;
   public persistent let weaponChinTuckCrouchWalking: Float;
   public persistent let weaponLookReach: Float;
+  public persistent let bodyViewStartAngle: Float;
   public persistent let bodyViewCrouching: Bool;
   public persistent let bodyViewSprinting: Bool;
   public persistent let bodyViewInAir: Bool;
@@ -77,6 +78,7 @@ public class NaturalSavedSettings {
     this.weaponChinTuckCrouching = config.weaponChinTuckCrouching;
     this.weaponChinTuckCrouchWalking = config.weaponChinTuckCrouchWalking;
     this.weaponLookReach = config.weaponLookReach;
+    this.bodyViewStartAngle = config.bodyViewStartAngle;
     this.bodyViewCrouching = config.bodyViewCrouching;
     this.bodyViewSprinting = config.bodyViewSprinting;
     this.bodyViewInAir = config.bodyViewInAir;
@@ -133,6 +135,7 @@ public class NaturalSavedSettings {
     config.weaponChinTuckCrouching = this.weaponChinTuckCrouching;
     config.weaponChinTuckCrouchWalking = this.weaponChinTuckCrouchWalking;
     config.weaponLookReach = this.weaponLookReach;
+    config.bodyViewStartAngle = this.bodyViewStartAngle;
     config.bodyViewCrouching = this.bodyViewCrouching;
     config.bodyViewSprinting = this.bodyViewSprinting;
     config.bodyViewInAir = this.bodyViewInAir;

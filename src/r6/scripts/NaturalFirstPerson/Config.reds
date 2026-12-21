@@ -185,6 +185,16 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
   @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.displayName", "Start Angle (Degrees)")
+  @runtimeProperty("ModSettings.description", "How far you have to look down before the body view starts. Above that, the camera is left to the game. Lower values make the transition into the body view softer, but the mod then also takes over the camera during normal play whenever you look down a little.")
+  @runtimeProperty("ModSettings.min", "10.0")
+  @runtimeProperty("ModSettings.max", "50.0")
+  @runtimeProperty("ModSettings.step", "1.0")
+  public let bodyViewStartAngle: Float = 50.0;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Body View")
+  @runtimeProperty("ModSettings.category.order", "4")
   @runtimeProperty("ModSettings.displayName", "While Crouching")
   @runtimeProperty("ModSettings.description", "Shows the body view while crouching. When off, the camera is handed back to the game.")
   public let bodyViewCrouching: Bool = true;
