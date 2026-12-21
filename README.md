@@ -53,6 +53,7 @@ All of them need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-inp
 | --- | --- |
 | Enabled | on |
 | Toggle Mod | Delete |
+| Fix Camera Drift | off |
 
 | Head Model | Default |
 | --- | --- |

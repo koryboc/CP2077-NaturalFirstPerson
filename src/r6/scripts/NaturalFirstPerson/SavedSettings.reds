@@ -4,6 +4,7 @@ public class NaturalSavedSettings {
   public persistent let saved: Bool;
   public persistent let enabled: Bool;
   public persistent let naturalFirstPersonToggle: EInputKey;
+  public persistent let fixCameraDrift: Bool;
   public persistent let headEyeAhead: Float;
   public persistent let headEyeAheadWalking: Float;
   public persistent let headEyeAbove: Float;
@@ -64,6 +65,7 @@ public class NaturalSavedSettings {
     this.saved = true;
     this.enabled = config.enabled;
     this.naturalFirstPersonToggle = config.naturalFirstPersonToggle;
+    this.fixCameraDrift = config.fixCameraDrift;
     this.headEyeAhead = config.headEyeAhead;
     this.headEyeAheadWalking = config.headEyeAheadWalking;
     this.headEyeAbove = config.headEyeAbove;
@@ -124,6 +126,7 @@ public class NaturalSavedSettings {
   public func ApplyTo(config: ref<NaturalFirstPersonConfig>) -> Void {
     config.enabled = this.enabled;
     config.naturalFirstPersonToggle = this.naturalFirstPersonToggle;
+    config.fixCameraDrift = this.fixCameraDrift;
     config.headEyeAhead = this.headEyeAhead;
     config.headEyeAheadWalking = this.headEyeAheadWalking;
     config.headEyeAbove = this.headEyeAbove;

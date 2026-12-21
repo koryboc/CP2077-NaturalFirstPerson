@@ -51,6 +51,18 @@ public class NaturalCamera {
     return this.freeLook.IsActive();
   }
 
+  public func IsOwned() -> Bool {
+    return this.mount.IsOwned();
+  }
+
+  public func UndoCount() -> Int32 {
+    return this.mount.UndoCount();
+  }
+
+  public func Pitch() -> Float {
+    return this.mount.IsBound() ? this.mount.EnginePitch() : 0.0;
+  }
+
   public func RequestFreeLook() -> Void {
     this.freeLook.SetPending(true);
   }
@@ -85,6 +97,9 @@ public class NaturalCamera {
       this.freeLook.Reset();
       this.headEngaged = false;
       return;
+    }
+    if config.fixCameraDrift {
+      this.mount.UndoRestoredOffset();
     }
 
     this.TrackShares(player, situation, delta);

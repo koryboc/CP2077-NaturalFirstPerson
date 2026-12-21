@@ -16,6 +16,13 @@ public class NaturalFirstPersonConfig {
   public let naturalFirstPersonToggle: EInputKey = EInputKey.IK_Delete;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "General")
+  @runtimeProperty("ModSettings.category.order", "0")
+  @runtimeProperty("ModSettings.displayName", "Fix Camera Drift")
+  @runtimeProperty("ModSettings.description", "Resets the camera when a takedown or animation from another mod leaves it shifted or tilted. Turn it on if the camera drifts after such takedowns. It can get in the way of mods that move the first-person camera themselves.")
+  public let fixCameraDrift: Bool = false;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Head Model")
   @runtimeProperty("ModSettings.category.order", "1")
   @runtimeProperty("ModSettings.displayName", "Eyes Ahead Of Neck (Meters)")

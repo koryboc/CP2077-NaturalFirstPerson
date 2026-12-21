@@ -235,7 +235,15 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     this.lastSituation = situation;
     let wasPending = this.camera.IsFreeLookPending();
     let wasEngaged = this.camera.IsFreeLookEngaged();
+    let wasOwned = this.camera.IsOwned();
+    let undone = this.camera.UndoCount();
     this.camera.Update(player, situation, this.config, this.input, delta);
+    if this.camera.UndoCount() != undone {
+      this.debug.Event("own offset undone at " + NaturalDebugRows.Angle(this.camera.Pitch()));
+    }
+    if NotEquals(wasOwned, this.camera.IsOwned()) {
+      this.debug.Event(this.OwnershipEvent(situation));
+    }
     if !wasEngaged && this.camera.IsFreeLookEngaged() {
       this.debug.Event("free look active");
     } else if wasPending && !this.camera.IsFreeLookPending() && !this.camera.IsFreeLookEngaged() {
@@ -286,6 +294,17 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
       this.lastDebugSetting = this.config.debugHud;
       this.debugVisible = this.config.debugHud;
     }
+  }
+
+  private func OwnershipEvent(situation: NaturalSituation) -> String {
+    let angle = " at " + NaturalDebugRows.Angle(this.camera.Pitch());
+    if this.camera.IsOwned() {
+      return "took camera" + angle;
+    }
+    if !situation.cameraAvailable {
+      return "handed back: " + situation.handOverReason + angle;
+    }
+    return (situation.weaponGuard ? "handed back: weapon" : "handed back: angle") + angle;
   }
 
   private func IsEnabled() -> Bool {

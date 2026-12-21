@@ -9,8 +9,17 @@ public class NaturalCameraMount {
   private let applied: Bool;
   private let appliedPosition: Vector4;
   private let appliedOrientation: Quaternion;
+  private let offsetLeft: Bool;
+  private let offsetPosition: Vector4;
+  private let offsetOrientation: Quaternion;
+  private let cleanPosition: Vector4;
+  private let cleanOrientation: Quaternion;
+  private let undoCount: Int32;
 
   private static func Tolerance() -> Float = 0.0001;
+  private static func RestoreDistance() -> Float = 0.02;
+  private static func RestoreAlignment() -> Float = 0.99985;
+  private static func MinimumOffset() -> Float = 0.002;
 
   public func Bind(player: ref<PlayerPuppet>) -> Bool {
     let camera = player.GetFPPCameraComponent();
@@ -18,6 +27,8 @@ public class NaturalCameraMount {
     if camera != this.camera {
       this.camera = camera;
       this.owned = false;
+      this.applied = false;
+      this.offsetLeft = false;
       this.applied = false;
     }
     return IsDefined(this.camera);
@@ -63,6 +74,27 @@ public class NaturalCameraMount {
     return this.baseOrientation;
   }
 
+  public func UndoCount() -> Int32 {
+    return this.undoCount;
+  }
+
+  public func UndoRestoredOffset() -> Void {
+    if !this.offsetLeft || (this.owned && this.applied && this.Holds()) {
+      return;
+    }
+    if !this.Near(this.offsetPosition, this.offsetOrientation) {
+      return;
+    }
+    this.camera.SetLocalTransform(this.cleanPosition, this.cleanOrientation);
+    this.offsetLeft = false;
+    this.undoCount += 1;
+    if this.owned {
+      this.basePosition = this.cleanPosition;
+      this.baseOrientation = this.cleanOrientation;
+      this.applied = false;
+    }
+  }
+
   public func Acquire() -> Void {
     if !this.owned {
       this.TakeBase();
@@ -75,6 +107,13 @@ public class NaturalCameraMount {
   }
 
   public func Release() -> Void {
+    if this.owned && this.applied && Vector4.Distance(this.appliedPosition, this.basePosition) > NaturalCameraMount.MinimumOffset() {
+      this.offsetLeft = true;
+      this.offsetPosition = this.appliedPosition;
+      this.offsetOrientation = this.appliedOrientation;
+      this.cleanPosition = this.basePosition;
+      this.cleanOrientation = this.baseOrientation;
+    }
     if this.owned && IsDefined(this.camera) && (!this.applied || this.Holds()) {
       this.camera.SetLocalTransform(this.basePosition, this.baseOrientation);
     }
@@ -96,10 +135,17 @@ public class NaturalCameraMount {
   }
 
   private func Holds() -> Bool {
-    let current = this.camera.GetLocalOrientation();
-    let target = this.appliedOrientation;
     let tolerance = NaturalCameraMount.Tolerance();
-    let alignment = AbsF(current.i * target.i + current.j * target.j + current.k * target.k + current.r * target.r);
-    return Vector4.Distance(this.camera.GetLocalPosition(), this.appliedPosition) < tolerance && alignment > 1.0 - tolerance;
+    return this.Matches(this.appliedPosition, this.appliedOrientation, tolerance, 1.0 - tolerance);
+  }
+
+  private func Near(position: Vector4, orientation: Quaternion) -> Bool {
+    return this.Matches(position, orientation, NaturalCameraMount.RestoreDistance(), NaturalCameraMount.RestoreAlignment());
+  }
+
+  private func Matches(position: Vector4, orientation: Quaternion, distance: Float, alignment: Float) -> Bool {
+    let current = this.camera.GetLocalOrientation();
+    let dot = AbsF(current.i * orientation.i + current.j * orientation.j + current.k * orientation.k + current.r * orientation.r);
+    return Vector4.Distance(this.camera.GetLocalPosition(), position) < distance && dot > alignment;
   }
 }

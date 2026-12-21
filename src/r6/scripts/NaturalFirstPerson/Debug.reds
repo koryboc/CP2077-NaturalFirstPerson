@@ -38,12 +38,13 @@ public class NaturalDebug {
   private let windowStart: Float;
   private let lastRefresh: Float;
   private let cameraInputs: Int32;
-  private let lastEvent: String;
+  private let events: array<String>;
+
+  private static func EventCount() -> Int32 = 4;
 
   public static func Create() -> ref<NaturalDebug> {
     let debug = new NaturalDebug();
     debug.hud = new NaturalDebugHud();
-    debug.lastEvent = "-";
     return debug;
   }
 
@@ -65,7 +66,10 @@ public class NaturalDebug {
   }
 
   public func Event(text: String) -> Void {
-    this.lastEvent = text;
+    ArrayInsert(this.events, 0, text);
+    if ArraySize(this.events) > NaturalDebug.EventCount() {
+      ArrayResize(this.events, NaturalDebug.EventCount());
+    }
   }
 
   public func ShouldRefresh(now: Float) -> Bool {
@@ -82,7 +86,7 @@ public class NaturalDebug {
 
   public func AddTiming(rows: ref<NaturalDebugRows>) -> Void {
     rows.Add("Timing", FloatToStringPrec(this.tickRate, 1) + " ticks per second");
-    rows.Add("Last event", this.lastEvent);
+    rows.List("Last events", this.events);
   }
 
   public func Show(rows: ref<NaturalDebugRows>) -> Void {
