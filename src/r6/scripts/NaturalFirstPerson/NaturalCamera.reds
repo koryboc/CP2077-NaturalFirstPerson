@@ -80,6 +80,7 @@ public class NaturalCamera {
       this.headEngaged = false;
       return;
     }
+    this.mount.Guard();
 
     this.TrackShares(player, situation, delta);
     let landingHeld = this.landing.Track(situation.inAir, config.bodyViewLandingDelay, config.bodyViewLandingFade, situation.cameraAvailable, delta);
@@ -149,7 +150,7 @@ public class NaturalCamera {
     } else if !situation.cameraAvailable {
       rows.Add("Camera", "handed back, " + situation.handOverReason);
     } else {
-      rows.Add("Camera", this.mount.IsOwned() ? "owned" : "left to the game");
+      rows.Add("Camera", (this.mount.IsOwned() ? "owned" : "left to the game") + (this.mount.RebaseCount() > 0 ? ", base taken over " + IntToString(this.mount.RebaseCount()) + " times" : "") + (this.mount.RestoreCount() > 0 ? ", own offset undone " + IntToString(this.mount.RestoreCount()) + " times" : ""));
     }
   }
 
