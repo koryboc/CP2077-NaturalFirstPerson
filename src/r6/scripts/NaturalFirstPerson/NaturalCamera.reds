@@ -156,7 +156,7 @@ public class NaturalCamera {
     } else if !situation.cameraAvailable {
       rows.Add("Camera", "handed back, " + situation.handOverReason);
     } else {
-      rows.Add("Camera", (this.mount.IsOwned() ? "owned" : "left to the game") + (this.mount.RebaseCount() > 0 ? ", base taken over " + IntToString(this.mount.RebaseCount()) + " times" : ""));
+      rows.Add("Camera", this.mount.IsOwned() ? "owned" : "left to the game");
     }
   }
 

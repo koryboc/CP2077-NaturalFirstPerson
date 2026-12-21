@@ -9,7 +9,6 @@ public class NaturalCameraMount {
   private let applied: Bool;
   private let appliedPosition: Vector4;
   private let appliedOrientation: Quaternion;
-  private let rebaseCount: Int32;
 
   private static func Tolerance() -> Float = 0.0001;
 
@@ -35,10 +34,6 @@ public class NaturalCameraMount {
 
   public func IsOwned() -> Bool {
     return this.owned;
-  }
-
-  public func RebaseCount() -> Int32 {
-    return this.rebaseCount;
   }
 
   public func Fov() -> Float {
@@ -76,7 +71,6 @@ public class NaturalCameraMount {
     }
     if this.applied && !this.Holds() {
       this.TakeBase();
-      this.rebaseCount += 1;
     }
   }
 
