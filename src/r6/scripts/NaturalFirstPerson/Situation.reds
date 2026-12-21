@@ -1,16 +1,5 @@
 module NaturalFirstPerson
 
-@if(ModuleExists("ImmersiveThirdPerson"))
-import ImmersiveThirdPerson.ITPApi
-
-enum NaturalPerspective {
-  Unknown = 0,
-  NotReady = 1,
-  FirstPerson = 2,
-  ThirdPerson = 3,
-  Transition = 4
-}
-
 public struct NaturalSituation {
   public let cameraAvailable: Bool;
   public let handOverReason: String;
@@ -27,11 +16,13 @@ public struct NaturalSituation {
   public let inCover: Bool;
   public let inWorkspot: Bool;
   public let inVehicle: Bool;
-  public let perspective: NaturalPerspective;
+  public let cameraDistance: Float;
 }
 
 public class NaturalSituationReader {
   private let weaponGuard: Bool;
+
+  private static func OutsideHeadDistance() -> Float = 0.5;
 
   public func Reset() -> Void {
     this.weaponGuard = false;
@@ -64,7 +55,7 @@ public class NaturalSituationReader {
     situation.inCover = board.GetBool(states.UsingCover);
     situation.inWorkspot = GameInstance.GetWorkspotSystem(player.GetGame()).IsActorInWorkspot(player);
     situation.inVehicle = board.GetInt(states.Vehicle) != 0 || IsDefined(GetMountedVehicle(player));
-    situation.perspective = NaturalThirdPersonPerspective(player.GetGame());
+    situation.cameraDistance = NaturalSituationReader.CameraDistance(player);
     situation.handOverReason = NaturalSituationReader.HandOverReason(player, board, states, movement, situation);
     if StrLen(situation.handOverReason) == 0 {
       situation.handOverReason = NaturalSituationReader.BodyViewOffReason(situation, config);
@@ -120,19 +111,8 @@ public class NaturalSituationReader {
       ArrayPush(states, "in workspot");
     }
     rows.List("Player", states);
-    switch situation.perspective {
-      case NaturalPerspective.NotReady:
-        rows.Add("Third person", "not ready");
-        break;
-      case NaturalPerspective.FirstPerson:
-        rows.Add("Third person", "first person");
-        break;
-      case NaturalPerspective.ThirdPerson:
-        rows.Add("Third person", "third person");
-        break;
-      case NaturalPerspective.Transition:
-        rows.Add("Third person", "transition");
-        break;
+    if situation.cameraDistance >= 0.0 {
+      rows.Add("Perspective", "camera " + FloatToStringPrec(situation.cameraDistance, 2) + " m from the eyes");
     }
   }
 
@@ -149,9 +129,6 @@ public class NaturalSituationReader {
     let sceneTier = board.GetInt(states.SceneTier);
     if sceneTier < 1 || sceneTier > 2 {
       return "scene";
-    }
-    if Equals(situation.perspective, NaturalPerspective.ThirdPerson) || Equals(situation.perspective, NaturalPerspective.Transition) {
-      return "third person";
     }
     if board.GetInt(states.Vitals) != EnumInt(gamePSMVitals.Alive) {
       return "not alive";
@@ -198,6 +175,9 @@ public class NaturalSituationReader {
     if situation.inWorkspot && !NaturalSituationReader.Climbing(movement) {
       return "workspot";
     }
+    if situation.cameraDistance > NaturalSituationReader.OutsideHeadDistance() {
+      return "camera outside the head";
+    }
     return "";
   }
 
@@ -221,6 +201,15 @@ public class NaturalSituationReader {
       return "in cover";
     }
     return "";
+  }
+
+  private static func CameraDistance(player: ref<PlayerPuppet>) -> Float {
+    let eyes = player.GetFPPCameraComponent();
+    let active: Transform;
+    if !IsDefined(eyes) || !GameInstance.GetCameraSystem(player.GetGame()).GetActiveCameraWorldTransform(active) {
+      return -1.0;
+    }
+    return Vector4.Distance(Transform.GetPosition(active), Matrix.GetTranslation(eyes.GetLocalToWorld()));
   }
 
   private static func InAir(locomotion: Int32, movement: Int32) -> Bool {
@@ -252,22 +241,3 @@ public class NaturalSituationReader {
       || movement == EnumInt(gamePSMDetailedLocomotionStates.Felled);
   }
 }
-
-@if(ModuleExists("ImmersiveThirdPerson"))
-public func NaturalThirdPersonPerspective(game: GameInstance) -> NaturalPerspective {
-  let api = ITPApi.Get(game);
-  if !IsDefined(api) || !api.IsReady() {
-    return NaturalPerspective.NotReady;
-  }
-  switch api.PerspectiveMode() {
-    case 1:
-      return NaturalPerspective.ThirdPerson;
-    case 2:
-      return NaturalPerspective.Transition;
-    default:
-      return NaturalPerspective.FirstPerson;
-  }
-}
-
-@if(!ModuleExists("ImmersiveThirdPerson"))
-public func NaturalThirdPersonPerspective(game: GameInstance) -> NaturalPerspective = NaturalPerspective.Unknown;
