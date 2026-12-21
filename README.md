@@ -1,4 +1,4 @@
-# Natural First Person (REDscript)
+# Natural First Person
 
 When you look down in first person, the game mostly shows you a pair of feet. This mod moves and tilts the camera a bit, roughly the way your head moves when you look down, so you actually see V's chest, stomach, hands and legs. It is written in [REDscript](https://github.com/jac3km4/redscript), does not need **Cyber Engine Tweaks**, and all settings are in the [Mod Settings](https://github.com/jackhumbert/mod_settings) menu.
 
@@ -20,7 +20,7 @@ So I wrote my own from scratch. Nothing was carried over from the original. The 
 - The game itself pushes the camera forward when you look down, more so at a high FOV. I measured how much at FOV 70 to 120, and the mod accounts for it, so the view moves smoothly at any FOV. The defaults work well from about 50 to 130. Below 70 or above 120 you may still have to adjust a few head model settings to avoid clipping, the defaults can't cover every FOV.
 - When you draw a weapon, the camera goes straight back to the game, so aiming isn't affected. Holster it and the body view fades back in. You can keep the body view with ranged or melee weapons in the settings.
 - While running, the view moves slightly forward so you don't look into the body.
-- In scenes, vehicles, on ladders, while swimming, during takedowns, when you control a camera or device, and in a few other situations, the mod leaves the camera alone. Menus and photo mode pause it.
+- In scenes, vehicles, on ladders, while swimming, during takedowns, when you control a camera or device, in third person from mods that use their own camera, and in a few other situations, the mod leaves the camera alone. Menus and photo mode pause it.
 - Free look lets you turn your head without turning your body (see [Free look](#free-look)).
 - When you switch the mod off, it hands the camera back right away and does nothing until you switch it on again.
 
@@ -45,72 +45,87 @@ Both need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-load
 
 ### Settings
 
-Mod Settings > Natural First Person:
+**Mod Settings > Natural First Person**:
 
-- **General**
-  - Enabled: on
-- **Hotkeys**
-  - Free look (hold): mouse button 4
-  - Toggle mod: Delete
-- **Head model**
-  - Eyes ahead of neck: 0.05 meters, lower it if you can see into V's body at a low FOV
-  - Eyes ahead of neck while walking: 0.15 meters
-  - Eyes above neck: 0.07 meters
-  - Head height: 0 meters
-  - Head share of looking down: 65 percent
-  - Chin tuck: 0.02 meters
-  - Chin tuck while crouching: 0.2 meters
-  - Chin tuck while crouch walking: 0.15 meters
-  - Chin tuck while running: 0 meters
-  - Look reach: 8 degrees
-  - Crouch bend: 125 percent
-- **Head model with weapon** (only applies when the body view is on for that weapon)
-  - Eyes above neck: 0.12 meters
-  - Head height: 0 meters
-  - Chin tuck while crouching: 0.05 meters
-  - Chin tuck while crouch walking: 0.02 meters
-  - Look reach: 12 degrees
-- **Body view**
-  - While crouching: on
-  - While sprinting: on
-  - In the air: on
-  - Landing delay: 0.6 seconds
-  - Landing fade: 0.15 seconds
-  - Vehicle exit delay: 0.6 seconds
-  - Vehicle exit fade: 0.15 seconds
-  - With scanner open: on
-  - With ranged weapon: off
-    - While aiming: off
-  - With melee weapon: off
-    - While aiming: off
-  - In combat: on
-  - In cover: on
-- **Free look**
-  - Free look: off
-  - Mouse sensitivity: 100 percent, about the game's mouse sensitivity 3
-  - Stick speed: 90 degrees per second
-  - Stick deadzone: 10 percent
-  - Head turn: 90 degrees
-  - Head turn with weapon: 60 degrees
-  - Look up: 80 degrees
-  - Look down: 80 degrees
-  - Look down with weapon: 60 degrees
-  - Smoothness: 0 seconds, follows input directly
-  - Return time: 0.06 seconds, 0 snaps back
-- **Free look situations** (only apply when free look is on)
-  - While crouching: on
-  - While sprinting: off
-  - In the air: off
-  - With scanner open: off
-  - With ranged weapon: off
-  - With melee weapon: off
-  - While aiming: off
-  - In combat: off
-  - In cover: off
-- **Debug**
-  - Debug HUD: off, needs [Codeware](https://github.com/psiberx/cp2077-codeware)
+| General | Default |
+| --- | --- |
+| Enabled | on |
 
-The Debug HUD shows a panel on the left side of the screen with what the mod is doing right now, including why it gave the camera back to the game.
+| Hotkeys | Default |
+| --- | --- |
+| Free Look (Hold) | mouse button 4 |
+| Toggle Mod | Delete |
+
+| Head Model | Default |
+| --- | --- |
+| Eyes Ahead Of Neck | 0.05 meters |
+| Eyes Ahead Of Neck While Walking | 0.15 meters |
+| Eyes Above Neck | 0.07 meters |
+| Head Height | 0 meters |
+| Head Share Of Looking Down | 65 percent |
+| Chin Tuck | 0.02 meters |
+| Chin Tuck While Crouching | 0.2 meters |
+| Chin Tuck While Crouch Walking | 0.15 meters |
+| Chin Tuck While Running | 0 meters |
+| Look Reach | 8 degrees |
+| Crouch Bend | 125 percent |
+
+| Head Model With Weapon | Default |
+| --- | --- |
+| Eyes Above Neck | 0.12 meters |
+| Head Height | 0 meters |
+| Chin Tuck While Crouching | 0.05 meters |
+| Chin Tuck While Crouch Walking | 0.02 meters |
+| Look Reach | 12 degrees |
+
+| Body View | Default |
+| --- | --- |
+| While Crouching | on |
+| While Sprinting | on |
+| In The Air | on |
+| Landing Delay | 0.6 seconds |
+| Landing Fade | 0.15 seconds |
+| Vehicle Exit Delay | 0.6 seconds |
+| Vehicle Exit Fade | 0.15 seconds |
+| With Scanner Open | on |
+| With Ranged Weapon | off |
+| &nbsp;&nbsp;&nbsp;&nbsp;While Aiming | off |
+| With Melee Weapon | off |
+| &nbsp;&nbsp;&nbsp;&nbsp;While Aiming | off |
+| In Combat | on |
+| In Cover | on |
+
+| Free Look | Default |
+| --- | --- |
+| Free Look | off |
+| Mouse Sensitivity | 100 percent |
+| Stick Speed | 90 degrees per second |
+| Stick Deadzone | 10 percent |
+| Head Turn | 90 degrees |
+| Head Turn With Weapon | 60 degrees |
+| Look Up | 80 degrees |
+| Look Down | 80 degrees |
+| Look Down With Weapon | 60 degrees |
+| Smoothness | 0 seconds |
+| Return Time | 0.06 seconds |
+
+| Free Look Situations | Default |
+| --- | --- |
+| While Crouching | on |
+| While Sprinting | off |
+| In The Air | off |
+| With Scanner Open | off |
+| With Ranged Weapon | off |
+| With Melee Weapon | off |
+| While Aiming | off |
+| In Combat | off |
+| In Cover | off |
+
+| Debug | Default |
+| --- | --- |
+| Debug HUD | off, needs [Codeware](https://github.com/psiberx/cp2077-codeware) |
+
+The **Debug HUD** shows a panel on the left side of the screen with what the mod is doing right now. As long as the **Camera** row says **owned**, the mod moves the camera. If it says anything else, **Natural First Person** does nothing at that moment, so any problem you see right then comes from somewhere else, most likely another mod. The row also tells you why the camera was handed back. Third person from other mods is detected by how far the active camera is from V's eyes, which the **Perspective** row shows. When that kicks in, the **Camera** row says **handed back, camera outside the head**.
 
 Changes take effect right away.
 
@@ -122,7 +137,7 @@ Optional:
 
 - [Mod Settings](https://github.com/jackhumbert/mod_settings) for the settings menu. Without it, the defaults above are used.
 - [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) for the hotkeys. Without it, there are no hotkeys.
-- [Codeware](https://github.com/psiberx/cp2077-codeware), only needed for the Debug HUD.
+- [Codeware](https://github.com/psiberx/cp2077-codeware), only needed for the **Debug HUD**.
 
 ## Installation
 
@@ -140,7 +155,7 @@ Optional:
 If you report a problem, please include:
 
 - Game version and mod version.
-- What you did and what you expected, a screenshot with the Debug HUD on helps a lot.
+- What you did and what you expected, a screenshot with the **Debug HUD** on helps a lot.
 - These log files:
   ```
   <GameDir>\r6\logs\redscript_rCURRENT.log
