@@ -18,7 +18,8 @@ public abstract class NaturalHead {
   private static func HeightRampShare() -> Float = 0.25;
 
   public static func Pose(config: ref<NaturalFirstPersonConfig>, gazePitch: Float, gazeTurn: Float, shares: NaturalHeadShares) -> NaturalHeadPose {
-    let above = NaturalHead.Blend(config.headEyeAbove, config.weaponEyeAbove, shares.weapon);
+    let unarmedAbove = config.headEyeAbove + (config.headEyeAboveWalking - config.headEyeAbove) * shares.walk;
+    let above = NaturalHead.Blend(unarmedAbove, config.weaponEyeAbove, shares.weapon);
     let height = NaturalHead.Blend(config.headHeight, config.weaponHeadHeight, shares.weapon);
     let crouchTuck = NaturalHead.Blend(config.headChinTuckCrouching, config.weaponChinTuckCrouching, shares.weapon);
     let crouchWalkTuck = NaturalHead.Blend(config.headChinTuckCrouchWalking, config.weaponChinTuckCrouchWalking, shares.weapon);

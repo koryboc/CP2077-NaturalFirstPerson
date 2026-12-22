@@ -1,13 +1,17 @@
 module NaturalFirstPerson
 
 public class NaturalSavedSettings {
+  private static func CurrentVersion() -> Int32 = 1;
+
   public persistent let saved: Bool;
+  public persistent let version: Int32;
   public persistent let enabled: Bool;
   public persistent let naturalFirstPersonToggle: EInputKey;
   public persistent let fixCameraDrift: Bool;
   public persistent let headEyeAhead: Float;
   public persistent let headEyeAheadWalking: Float;
   public persistent let headEyeAbove: Float;
+  public persistent let headEyeAboveWalking: Float;
   public persistent let headHeight: Float;
   public persistent let headNodPercent: Int32;
   public persistent let headChinTuck: Float;
@@ -63,12 +67,14 @@ public class NaturalSavedSettings {
 
   public func Capture(config: ref<NaturalFirstPersonConfig>) -> Void {
     this.saved = true;
+    this.version = NaturalSavedSettings.CurrentVersion();
     this.enabled = config.enabled;
     this.naturalFirstPersonToggle = config.naturalFirstPersonToggle;
     this.fixCameraDrift = config.fixCameraDrift;
     this.headEyeAhead = config.headEyeAhead;
     this.headEyeAheadWalking = config.headEyeAheadWalking;
     this.headEyeAbove = config.headEyeAbove;
+    this.headEyeAboveWalking = config.headEyeAboveWalking;
     this.headHeight = config.headHeight;
     this.headNodPercent = config.headNodPercent;
     this.headChinTuck = config.headChinTuck;
@@ -130,6 +136,7 @@ public class NaturalSavedSettings {
     config.headEyeAhead = this.headEyeAhead;
     config.headEyeAheadWalking = this.headEyeAheadWalking;
     config.headEyeAbove = this.headEyeAbove;
+    config.headEyeAboveWalking = this.headEyeAboveWalking;
     config.headHeight = this.headHeight;
     config.headNodPercent = this.headNodPercent;
     config.headChinTuck = this.headChinTuck;

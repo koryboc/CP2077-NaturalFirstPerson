@@ -55,6 +55,16 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Head Model")
   @runtimeProperty("ModSettings.category.order", "1")
+  @runtimeProperty("ModSettings.displayName", "Eyes Above Neck While Walking (Meters)")
+  @runtimeProperty("ModSettings.description", "How far the eyes sit above the neck pivot while walking or running.")
+  @runtimeProperty("ModSettings.min", "-0.10")
+  @runtimeProperty("ModSettings.max", "0.20")
+  @runtimeProperty("ModSettings.step", "0.005")
+  public let headEyeAboveWalking: Float = 0.15;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Head Model")
+  @runtimeProperty("ModSettings.category.order", "1")
   @runtimeProperty("ModSettings.displayName", "Head Height (Meters)")
   @runtimeProperty("ModSettings.description", "Raises or lowers the camera above the body when looking down.")
   @runtimeProperty("ModSettings.min", "-0.10")
@@ -70,7 +80,7 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.min", "0")
   @runtimeProperty("ModSettings.max", "100")
   @runtimeProperty("ModSettings.step", "5")
-  public let headNodPercent: Int32 = 65;
+  public let headNodPercent: Int32 = 40;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Head Model")
@@ -190,7 +200,7 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.min", "10.0")
   @runtimeProperty("ModSettings.max", "50.0")
   @runtimeProperty("ModSettings.step", "1.0")
-  public let bodyViewStartAngle: Float = 50.0;
+  public let bodyViewStartAngle: Float = 40.0;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
@@ -211,7 +221,7 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.category.order", "3")
   @runtimeProperty("ModSettings.displayName", "In The Air")
   @runtimeProperty("ModSettings.description", "Shows the body view while jumping or falling. When off, the camera is handed back to the game.")
-  public let bodyViewInAir: Bool = true;
+  public let bodyViewInAir: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
@@ -221,7 +231,7 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.min", "0.0")
   @runtimeProperty("ModSettings.max", "3.0")
   @runtimeProperty("ModSettings.step", "0.1")
-  public let bodyViewLandingDelay: Float = 0.6;
+  public let bodyViewLandingDelay: Float = 0.3;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")
@@ -231,7 +241,7 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.min", "0.0")
   @runtimeProperty("ModSettings.max", "2.0")
   @runtimeProperty("ModSettings.step", "0.05")
-  public let bodyViewLandingFade: Float = 0.15;
+  public let bodyViewLandingFade: Float = 0.2;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Body View")

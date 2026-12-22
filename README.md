@@ -16,7 +16,7 @@ So I wrote my own from scratch. Nothing was carried over from the original. The 
 
 ## Features
 
-- The mod only kicks in when you look down far on purpose, from 50 degrees by default. The rest of the time it leaves the camera to the game.
+- The mod only kicks in when you look down far on purpose, from 40 degrees by default. The rest of the time it leaves the camera to the game.
 - Looking down nods the head around the neck instead of only turning the camera, and the eyes reach a little further down. Crouching bends a bit more. All of it can be tuned in the settings.
 - The game itself pushes the camera forward when you look down, more so at a high FOV. I measured how much at FOV 70 to 120, and the mod accounts for it, so the view moves smoothly at any FOV. The defaults work well from about 50 to 130. Below 70 or above 120 you may still have to adjust a few head model settings to avoid clipping, the defaults can't cover every FOV.
 - When you draw a weapon, the camera goes straight back to the game, so aiming isn't affected. Holster it and the body view fades back in. You can keep the body view with ranged or melee weapons in the settings.
@@ -60,8 +60,9 @@ All of them need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-inp
 | Eyes Ahead Of Neck | 0.05 meters |
 | Eyes Ahead Of Neck While Walking | 0.15 meters |
 | Eyes Above Neck | 0.07 meters |
+| Eyes Above Neck While Walking | 0.15 meters |
 | Head Height | 0 meters |
-| Head Share Of Looking Down | 65 percent |
+| Head Share Of Looking Down | 40 percent |
 | Chin Tuck | 0.02 meters |
 | Chin Tuck While Crouching | 0.2 meters |
 | Chin Tuck While Crouch Walking | 0.15 meters |
@@ -79,12 +80,12 @@ All of them need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-inp
 
 | Body View | Default |
 | --- | --- |
-| Start Angle | 50 degrees |
+| Start Angle | 40 degrees |
 | While Crouching | on |
 | While Sprinting | on |
-| In The Air | on |
-| Landing Delay | 0.6 seconds |
-| Landing Fade | 0.15 seconds |
+| In The Air | off |
+| Landing Delay | 0.3 seconds |
+| Landing Fade | 0.2 seconds |
 | Vehicle Exit Delay | 0.6 seconds |
 | Vehicle Exit Fade | 0.15 seconds |
 | With Scanner Open | on |
