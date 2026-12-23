@@ -4,6 +4,8 @@ public class NaturalCamera {
   private let mount: ref<NaturalCameraMount>;
   private let body: ref<NaturalBodyView>;
   private let freeLook: ref<NaturalFreeLook>;
+  private let engineEye: ref<NaturalEngineEye>;
+  private let head: ref<NaturalHead>;
   private let landing: ref<NaturalBodyReturn>;
   private let vehicleExit: ref<NaturalBodyReturn>;
   private let headEngaged: Bool;
@@ -22,9 +24,11 @@ public class NaturalCamera {
   private static func CrouchFadeTime() -> Float = 0.4;
   private static func EngageMargin() -> Float = 0.5;
   private static func StartBlendAngle() -> Float = 10.0;
+  private static func MinimumStartAngle() -> Float = 10.0;
+  private static func MaximumStartAngle() -> Float = 50.0;
 
   private static func StartAngle(config: ref<NaturalFirstPersonConfig>) -> Float {
-    return ClampF(config.bodyViewStartAngle, 10.0, 50.0);
+    return ClampF(config.bodyViewStartAngle, NaturalCamera.MinimumStartAngle(), NaturalCamera.MaximumStartAngle());
   }
 
   public static func Create() -> ref<NaturalCamera> {
@@ -32,6 +36,8 @@ public class NaturalCamera {
     camera.mount = new NaturalCameraMount();
     camera.body = new NaturalBodyView();
     camera.freeLook = new NaturalFreeLook();
+    camera.engineEye = NaturalEngineEye.Create();
+    camera.head = new NaturalHead();
     camera.landing = new NaturalBodyReturn();
     camera.vehicleExit = new NaturalBodyReturn();
     camera.body.Reset();
@@ -59,7 +65,7 @@ public class NaturalCamera {
     return this.mount.UndoCount();
   }
 
-  public func Pitch() -> Float {
+  public func EnginePitch() -> Float {
     return this.mount.IsBound() ? this.mount.EnginePitch() : 0.0;
   }
 
@@ -139,7 +145,7 @@ public class NaturalCamera {
       } else {
         this.freeLook.StepReturn(delta);
       }
-      this.Compose(situation, config);
+      this.Compose(situation, config, this.freeLook.AnchorPitch(), 1.0);
       return;
     }
 
@@ -161,15 +167,16 @@ public class NaturalCamera {
       return;
     }
 
+    let angleWeight = NaturalMath.SmoothRamp((-enginePitch - startAngle) / NaturalCamera.StartBlendAngle());
     this.mount.Acquire();
-    this.Compose(situation, config);
+    this.Compose(situation, config, enginePitch, angleWeight);
   }
 
   public func AddCameraRow(rows: ref<NaturalDebugRows>, situation: NaturalSituation) -> Void {
     if !this.mount.IsBound() {
       rows.Add("Camera", "not found");
     } else if !situation.cameraAvailable {
-      rows.Add("Camera", "handed back, " + situation.handOverReason);
+      rows.Add("Camera", "handed back, " + NaturalSituationReader.HandOverText(situation.handOver));
     } else {
       rows.Add("Camera", this.mount.IsOwned() ? "owned" : "left to the game");
     }
@@ -192,7 +199,7 @@ public class NaturalCamera {
         ArrayPush(body, "fading");
       }
       rows.List("Body view", body);
-      let eye = NaturalEngineEye.Offset(pitch, fov);
+      let eye = this.engineEye.Offset(pitch, fov);
       rows.Add("Engine eye", FloatToStringPrec(eye.forward * 100.0, 1) + " cm ahead, " + FloatToStringPrec(eye.vertical * 100.0, 1) + " cm up");
     }
     if showFreeLook {
@@ -230,25 +237,21 @@ public class NaturalCamera {
     this.headEngaged = false;
   }
 
-  private func Compose(situation: NaturalSituation, config: ref<NaturalFirstPersonConfig>) -> Void {
+  private func Compose(situation: NaturalSituation, config: ref<NaturalFirstPersonConfig>, enginePitch: Float, angleWeight: Float) -> Void {
     let freeLooking = this.freeLook.IsActive();
-    let enginePitch = freeLooking ? this.freeLook.AnchorPitch() : this.mount.EnginePitch();
     let gazePitch = freeLooking ? this.freeLook.Pitch() : enginePitch;
     let gazeTurn = freeLooking ? this.freeLook.Turn() : 0.0;
-    let weight = this.body.Weight();
-    if !freeLooking {
-      weight *= NaturalMath.SmoothRamp((-gazePitch - NaturalCamera.StartAngle(config)) / NaturalCamera.StartBlendAngle());
-    }
+    let weight = this.body.Weight() * angleWeight;
     let verticalFov = this.mount.Fov();
-    let engineEye = NaturalEngineEye.Offset(enginePitch, verticalFov);
+    let engineEye = this.engineEye.Offset(enginePitch, verticalFov);
 
     let eye = engineEye;
     let sideShift = 0.0;
     let reach = 0.0;
     if !freeLooking || !situation.weaponGuard {
-      let gazeEngineEye = NaturalEngineEye.Offset(gazePitch, verticalFov);
+      let gazeEngineEye = freeLooking ? this.engineEye.Offset(gazePitch, verticalFov) : engineEye;
       let shares = NaturalHeadShares(NaturalMath.SmoothRamp(this.crouchProgress), this.walkShare, this.runShare, NaturalMath.SmoothRamp(this.weaponProgress));
-      let head = NaturalHead.Pose(config, gazePitch, gazeTurn, shares);
+      let head = this.head.Pose(config, gazePitch, gazeTurn, shares);
       eye = NaturalMath.Lerp(gazeEngineEye, NaturalPlaneOffset(head.forward, head.up), weight);
       sideShift = head.side * weight;
       reach = head.reach * weight;

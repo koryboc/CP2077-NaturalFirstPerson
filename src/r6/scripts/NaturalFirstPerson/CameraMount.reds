@@ -1,8 +1,9 @@
 module NaturalFirstPerson
 
 public class NaturalCameraMount {
+  private let player: wref<PlayerPuppet>;
   private let camera: wref<FPPCameraComponent>;
-  private let game: GameInstance;
+  private let cameraSystem: ref<CameraSystem>;
   private let owned: Bool;
   private let basePosition: Vector4;
   private let baseOrientation: Quaternion;
@@ -22,21 +23,22 @@ public class NaturalCameraMount {
   private static func MinimumOffset() -> Float = 0.002;
 
   public func Bind(player: ref<PlayerPuppet>) -> Bool {
-    let camera = player.GetFPPCameraComponent();
-    this.game = player.GetGame();
-    if camera != this.camera {
-      this.camera = camera;
-      this.owned = false;
-      this.applied = false;
-      this.offsetLeft = false;
-      this.applied = false;
+    if player == this.player && IsDefined(this.camera) {
+      return true;
     }
+    this.player = player;
+    this.camera = player.GetFPPCameraComponent();
+    this.cameraSystem = GameInstance.GetCameraSystem(player.GetGame());
+    this.owned = false;
+    this.applied = false;
+    this.offsetLeft = false;
     return IsDefined(this.camera);
   }
 
   public func Unbind() -> Void {
     this.Release();
     this.camera = null;
+    this.player = null;
   }
 
   public func IsBound() -> Bool {
@@ -57,7 +59,7 @@ public class NaturalCameraMount {
   }
 
   public func EnginePitch() -> Float {
-    let world = GameInstance.GetCameraSystem(this.game).GetActiveCameraForward();
+    let world = this.cameraSystem.GetActiveCameraForward();
     let local = Quaternion.GetForward(this.camera.GetLocalOrientation());
     let radius = SqrtF(local.Y * local.Y + local.Z * local.Z);
     if radius < 0.001 {

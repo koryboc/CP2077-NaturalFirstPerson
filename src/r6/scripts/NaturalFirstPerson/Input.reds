@@ -79,9 +79,12 @@ public class NaturalInput {
   }
 }
 
+@addField(PlayerPuppet)
+public let nfpSystem: wref<NaturalFirstPersonSystem>;
+
 @wrapMethod(PlayerPuppet)
 protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsumer) -> Bool {
-  let system = NaturalFirstPersonSystem.Lookup(this.GetGame());
+  let system = this.nfpSystem;
   if IsDefined(system) {
     system.OnCameraAction(this, action, consumer);
   }

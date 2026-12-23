@@ -14,10 +14,19 @@ public struct NaturalHeadShares {
   public let weapon: Float;
 }
 
-public abstract class NaturalHead {
+public class NaturalHead {
+  private let config: wref<NaturalFirstPersonConfig>;
+  private let nodShare: Float;
+  private let crouchBendExtra: Float;
+
   private static func HeightRampShare() -> Float = 0.25;
 
-  public static func Pose(config: ref<NaturalFirstPersonConfig>, gazePitch: Float, gazeTurn: Float, shares: NaturalHeadShares) -> NaturalHeadPose {
+  public func Pose(config: ref<NaturalFirstPersonConfig>, gazePitch: Float, gazeTurn: Float, shares: NaturalHeadShares) -> NaturalHeadPose {
+    if this.config != config {
+      this.config = config;
+      this.nodShare = Cast<Float>(config.headNodPercent) / 100.0;
+      this.crouchBendExtra = Cast<Float>(config.headCrouchBendPercent) / 100.0 - 1.0;
+    }
     let unarmedAbove = config.headEyeAbove + (config.headEyeAboveWalking - config.headEyeAbove) * shares.walk;
     let above = NaturalHead.Blend(unarmedAbove, config.weaponEyeAbove, shares.weapon);
     let height = NaturalHead.Blend(config.headHeight, config.weaponHeadHeight, shares.weapon);
@@ -25,12 +34,14 @@ public abstract class NaturalHead {
     let crouchWalkTuck = NaturalHead.Blend(config.headChinTuckCrouchWalking, config.weaponChinTuckCrouchWalking, shares.weapon);
     let lookReach = NaturalHead.Blend(config.headLookReach, config.weaponLookReach, shares.weapon);
 
-    let bend = 1.0 + (Cast<Float>(config.headCrouchBendPercent) / 100.0 - 1.0) * shares.crouch;
+    let bend = 1.0 + this.crouchBendExtra * shares.crouch;
     let down = ClampF(-gazePitch / 80.0, 0.0, 1.0);
     let ahead = config.headEyeAhead + (config.headEyeAheadWalking - config.headEyeAhead) * shares.walk;
-    let nod = Deg2Rad(MinF(gazePitch, 0.0) * Cast<Float>(config.headNodPercent) / 100.0);
-    let noddedAhead = ahead * CosF(nod) - above * SinF(nod);
-    let noddedAbove = ahead * SinF(nod) + above * CosF(nod);
+    let nod = Deg2Rad(MinF(gazePitch, 0.0) * this.nodShare);
+    let nodCos = CosF(nod);
+    let nodSin = SinF(nod);
+    let noddedAhead = ahead * nodCos - above * nodSin;
+    let noddedAbove = ahead * nodSin + above * nodCos;
     let standingTuck = config.headChinTuck + (config.headChinTuckRunning - config.headChinTuck) * shares.run;
     let crouchingTuck = crouchTuck + (crouchWalkTuck - crouchTuck) * shares.walk;
     let chinTuck = standingTuck + (crouchingTuck - standingTuck) * shares.crouch;

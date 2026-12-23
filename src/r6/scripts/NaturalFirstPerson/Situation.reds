@@ -1,8 +1,36 @@
 module NaturalFirstPerson
 
+enum NaturalHandOver {
+  None = 0,
+  NoPlayerState = 1,
+  NotAlive = 2,
+  Vehicle = 3,
+  RemoteVehicle = 4,
+  ControllingDevice = 5,
+  ZoomDevice = 6,
+  Minigame = 7,
+  ForcingDoor = 8,
+  InspectingItem = 9,
+  Swimming = 10,
+  Takedown = 11,
+  Consuming = 12,
+  Ladder = 13,
+  KnockedDown = 14,
+  CameraOutsideHead = 15,
+  Crouching = 16,
+  Sprinting = 17,
+  InAir = 18,
+  Scanner = 19,
+  InCombat = 20,
+  InCover = 21,
+  CarryingBody = 22,
+  Workspot = 23,
+  Scene = 24
+}
+
 public struct NaturalSituation {
   public let cameraAvailable: Bool;
-  public let handOverReason: String;
+  public let handOver: NaturalHandOver;
   public let wielding: Bool;
   public let weaponGuard: Bool;
   public let crouched: Bool;
@@ -23,16 +51,26 @@ public struct NaturalSituation {
 
 public class NaturalSituationReader {
   private let weaponGuard: Bool;
+  private let player: wref<PlayerPuppet>;
+  private let states: ref<PlayerStateMachineDef>;
+  private let board: ref<IBlackboard>;
+  private let workspots: ref<WorkspotGameSystem>;
+  private let cameras: ref<CameraSystem>;
+  private let eyes: wref<FPPCameraComponent>;
 
   private static func OutsideHeadDistance() -> Float = 0.5;
 
   public func Reset() -> Void {
     this.weaponGuard = false;
+    this.player = null;
   }
 
   public func Read(player: ref<PlayerPuppet>, config: ref<NaturalFirstPersonConfig>) -> NaturalSituation {
-    let states = GetAllBlackboardDefs().PlayerStateMachine;
-    let board = GameInstance.GetBlackboardSystem(player.GetGame()).GetLocalInstanced(player.GetEntityID(), states);
+    if player != this.player || !IsDefined(this.board) || !IsDefined(this.eyes) {
+      this.Bind(player);
+    }
+    let states = this.states;
+    let board = this.board;
     let situation: NaturalSituation;
     let weapon = GameObject.GetActiveWeapon(player);
     situation.wielding = IsDefined(weapon);
@@ -41,7 +79,7 @@ public class NaturalSituationReader {
       situation.rangedWeapon = !situation.meleeWeapon;
     }
     if !IsDefined(board) {
-      situation.handOverReason = "no player state";
+      situation.handOver = NaturalHandOver.NoPlayerState;
       return situation;
     }
     let locomotion = board.GetInt(states.Locomotion);
@@ -55,18 +93,73 @@ public class NaturalSituationReader {
     situation.scanning = board.GetInt(states.Vision) == EnumInt(gamePSMVision.Focus);
     situation.inCombat = board.GetInt(states.Combat) == EnumInt(gamePSMCombat.InCombat);
     situation.inCover = board.GetBool(states.UsingCover);
-    situation.inWorkspot = GameInstance.GetWorkspotSystem(player.GetGame()).IsActorInWorkspot(player) && !NaturalSituationReader.Climbing(movement);
+    situation.inWorkspot = this.workspots.IsActorInWorkspot(player) && !NaturalSituationReader.Climbing(movement);
     situation.carryingBody = board.GetInt(states.BodyCarrying) > 0;
     let sceneTier = board.GetInt(states.SceneTier);
     situation.inScene = sceneTier < 1 || sceneTier > 2;
     situation.inVehicle = board.GetInt(states.Vehicle) != 0 || IsDefined(GetMountedVehicle(player));
-    situation.cameraDistance = NaturalSituationReader.CameraDistance(player);
-    situation.handOverReason = NaturalSituationReader.HandOverReason(player, board, states, movement, situation);
-    if StrLen(situation.handOverReason) == 0 {
-      situation.handOverReason = NaturalSituationReader.BodyViewOffReason(situation, config);
+    situation.cameraDistance = this.CameraDistance();
+    situation.handOver = NaturalSituationReader.HandOverReason(player, board, states, movement, situation);
+    if Equals(situation.handOver, NaturalHandOver.None) {
+      situation.handOver = NaturalSituationReader.BodyViewOffReason(situation, config);
     }
-    situation.cameraAvailable = StrLen(situation.handOverReason) == 0;
+    situation.cameraAvailable = Equals(situation.handOver, NaturalHandOver.None);
     return situation;
+  }
+
+  public static func HandOverText(reason: NaturalHandOver) -> String {
+    switch reason {
+      case NaturalHandOver.NoPlayerState:
+        return "no player state";
+      case NaturalHandOver.NotAlive:
+        return "not alive";
+      case NaturalHandOver.Vehicle:
+        return "vehicle";
+      case NaturalHandOver.RemoteVehicle:
+        return "remote vehicle";
+      case NaturalHandOver.ControllingDevice:
+        return "controlling device";
+      case NaturalHandOver.ZoomDevice:
+        return "zoom device";
+      case NaturalHandOver.Minigame:
+        return "minigame";
+      case NaturalHandOver.ForcingDoor:
+        return "forcing door";
+      case NaturalHandOver.InspectingItem:
+        return "inspecting item";
+      case NaturalHandOver.Swimming:
+        return "swimming";
+      case NaturalHandOver.Takedown:
+        return "takedown";
+      case NaturalHandOver.Consuming:
+        return "consuming";
+      case NaturalHandOver.Ladder:
+        return "ladder";
+      case NaturalHandOver.KnockedDown:
+        return "knocked down";
+      case NaturalHandOver.CameraOutsideHead:
+        return "camera outside the head";
+      case NaturalHandOver.Crouching:
+        return "crouching";
+      case NaturalHandOver.Sprinting:
+        return "sprinting";
+      case NaturalHandOver.InAir:
+        return "in the air";
+      case NaturalHandOver.Scanner:
+        return "scanner";
+      case NaturalHandOver.InCombat:
+        return "in combat";
+      case NaturalHandOver.InCover:
+        return "in cover";
+      case NaturalHandOver.CarryingBody:
+        return "carrying body";
+      case NaturalHandOver.Workspot:
+        return "workspot";
+      case NaturalHandOver.Scene:
+        return "scene";
+      default:
+        return "";
+    }
   }
 
   public static func FreeLookAllowed(situation: NaturalSituation, config: ref<NaturalFirstPersonConfig>) -> Bool {
@@ -136,90 +229,99 @@ public class NaturalSituationReader {
     return this.weaponGuard;
   }
 
-  private static func HandOverReason(player: ref<PlayerPuppet>, board: ref<IBlackboard>, states: ref<PlayerStateMachineDef>, movement: Int32, situation: NaturalSituation) -> String {
+  private static func HandOverReason(player: ref<PlayerPuppet>, board: ref<IBlackboard>, states: ref<PlayerStateMachineDef>, movement: Int32, situation: NaturalSituation) -> NaturalHandOver {
     if board.GetInt(states.Vitals) != EnumInt(gamePSMVitals.Alive) {
-      return "not alive";
+      return NaturalHandOver.NotAlive;
     }
     if situation.inVehicle {
-      return "vehicle";
+      return NaturalHandOver.Vehicle;
     }
     if EntityID.IsDefined(board.GetEntityID(states.EntityIDVehicleRemoteControlled)) {
-      return "remote vehicle";
+      return NaturalHandOver.RemoteVehicle;
     }
     if board.GetBool(states.IsControllingDevice) || board.GetBool(states.IsControllingCamera) {
-      return "controlling device";
+      return NaturalHandOver.ControllingDevice;
     }
     if board.GetBool(states.IsUIZoomDevice) {
-      return "zoom device";
+      return NaturalHandOver.ZoomDevice;
     }
     if board.GetBool(states.IsInMinigame) {
-      return "minigame";
+      return NaturalHandOver.Minigame;
     }
     if board.GetBool(states.IsForceOpeningDoor) {
-      return "forcing door";
+      return NaturalHandOver.ForcingDoor;
     }
     if player.GetInspectionComponent().GetIsPlayerInspecting() {
-      return "inspecting item";
+      return NaturalHandOver.InspectingItem;
     }
     if board.GetInt(states.HighLevel) == EnumInt(gamePSMHighLevel.Swimming) || board.GetInt(states.Swimming) > 0 {
-      return "swimming";
+      return NaturalHandOver.Swimming;
     }
     if board.GetInt(states.Takedown) > 0 {
-      return "takedown";
+      return NaturalHandOver.Takedown;
     }
     if board.GetInt(states.Consumable) != 0 {
-      return "consuming";
+      return NaturalHandOver.Consuming;
     }
     if NaturalSituationReader.OnLadder(movement) {
-      return "ladder";
+      return NaturalHandOver.Ladder;
     }
     if NaturalSituationReader.KnockedDown(movement) || board.GetInt(states.Landing) > 1 || StatusEffectSystem.ObjectHasStatusEffectOfType(player, gamedataStatusEffectType.VehicleKnockdown) {
-      return "knocked down";
+      return NaturalHandOver.KnockedDown;
     }
     if situation.cameraDistance > NaturalSituationReader.OutsideHeadDistance() {
-      return "camera outside the head";
+      return NaturalHandOver.CameraOutsideHead;
     }
-    return "";
+    return NaturalHandOver.None;
   }
 
-  private static func BodyViewOffReason(situation: NaturalSituation, config: ref<NaturalFirstPersonConfig>) -> String {
+  private static func BodyViewOffReason(situation: NaturalSituation, config: ref<NaturalFirstPersonConfig>) -> NaturalHandOver {
     if situation.crouched && !config.bodyViewCrouching {
-      return "crouching";
+      return NaturalHandOver.Crouching;
     }
     if situation.sprinting && !config.bodyViewSprinting {
-      return "sprinting";
+      return NaturalHandOver.Sprinting;
     }
     if situation.inAir && !config.bodyViewInAir {
-      return "in the air";
+      return NaturalHandOver.InAir;
     }
     if situation.scanning && !config.bodyViewScanner {
-      return "scanner";
+      return NaturalHandOver.Scanner;
     }
     if situation.inCombat && !config.bodyViewInCombat {
-      return "in combat";
+      return NaturalHandOver.InCombat;
     }
     if situation.inCover && !config.bodyViewInCover {
-      return "in cover";
+      return NaturalHandOver.InCover;
     }
     if situation.carryingBody && !config.bodyViewCarryingBody {
-      return "carrying body";
+      return NaturalHandOver.CarryingBody;
     }
     if situation.inWorkspot && !config.bodyViewInWorkspot {
-      return "workspot";
+      return NaturalHandOver.Workspot;
     }
     if situation.inScene && !config.bodyViewInScene {
-      return "scene";
+      return NaturalHandOver.Scene;
     }
-    return "";
+    return NaturalHandOver.None;
   }
 
-  private static func CameraDistance(player: ref<PlayerPuppet>) -> Float {
-    let eyes = player.GetFPPCameraComponent();
+  private func Bind(player: ref<PlayerPuppet>) -> Void {
+    let game = player.GetGame();
+    this.player = player;
+    this.states = GetAllBlackboardDefs().PlayerStateMachine;
+    this.board = GameInstance.GetBlackboardSystem(game).GetLocalInstanced(player.GetEntityID(), this.states);
+    this.workspots = GameInstance.GetWorkspotSystem(game);
+    this.cameras = GameInstance.GetCameraSystem(game);
+    this.eyes = player.GetFPPCameraComponent();
+  }
+
+  private func CameraDistance() -> Float {
     let active: Transform;
-    if !IsDefined(eyes) || !GameInstance.GetCameraSystem(player.GetGame()).GetActiveCameraWorldTransform(active) {
+    if !IsDefined(this.eyes) || !this.cameras.GetActiveCameraWorldTransform(active) {
       return -1.0;
     }
-    return Vector4.Distance(Transform.GetPosition(active), Matrix.GetTranslation(eyes.GetLocalToWorld()));
+    return Vector4.Distance(Transform.GetPosition(active), Matrix.GetTranslation(this.eyes.GetLocalToWorld()));
   }
 
   private static func InAir(locomotion: Int32, movement: Int32) -> Bool {

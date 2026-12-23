@@ -54,6 +54,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
 
   public func OnPlayerAttached(player: ref<PlayerPuppet>) -> Void {
     this.player = player;
+    player.nfpSystem = this;
     this.ReadConfig();
     for action in NaturalInput.CameraActions() {
       player.UnregisterInputListener(player, action);
@@ -88,6 +89,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
   public func OnPlayerDetached(player: ref<PlayerPuppet>) -> Void {
     if IsDefined(player) {
       player.UnregisterInputListener(this);
+      player.nfpSystem = null;
     }
     let blackboards = GameInstance.GetBlackboardSystem(this.GetGameInstance());
     if IsDefined(this.menuListener) {
@@ -194,9 +196,10 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     if !this.running {
       return;
     }
-    this.debug.OnTick(this.Now());
-    this.Update();
-    this.RefreshDebug();
+    let now = this.Now();
+    this.debug.OnTick(now);
+    this.Update(now);
+    this.RefreshDebug(now);
     this.ScheduleTick();
   }
 
@@ -209,8 +212,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     this.scheduled = true;
   }
 
-  private func Update() -> Void {
-    let now = this.Now();
+  private func Update(now: Float) -> Void {
     let delta = ClampF(now - this.lastTime, 0.0, 0.10);
     this.lastTime = now;
 
@@ -239,7 +241,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     let undone = this.camera.UndoCount();
     this.camera.Update(player, situation, this.config, this.input, delta);
     if this.camera.UndoCount() != undone {
-      this.debug.Event("own offset undone at " + NaturalDebugRows.Angle(this.camera.Pitch()));
+      this.debug.Event("own offset undone at " + NaturalDebugRows.Angle(this.camera.EnginePitch()));
     }
     if NotEquals(wasOwned, this.camera.IsOwned()) {
       this.debug.Event(this.OwnershipEvent(situation));
@@ -257,12 +259,11 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     this.input.Clear();
   }
 
-  private func RefreshDebug() -> Void {
+  private func RefreshDebug(now: Float) -> Void {
     if !this.debugVisible {
       this.debug.Hide();
       return;
     }
-    let now = this.Now();
     if !this.debug.ShouldRefresh(now) {
       return;
     }
@@ -297,12 +298,12 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
   }
 
   private func OwnershipEvent(situation: NaturalSituation) -> String {
-    let angle = " at " + NaturalDebugRows.Angle(this.camera.Pitch());
+    let angle = " at " + NaturalDebugRows.Angle(this.camera.EnginePitch());
     if this.camera.IsOwned() {
       return "took camera" + angle;
     }
     if !situation.cameraAvailable {
-      return "handed back: " + situation.handOverReason + angle;
+      return "handed back: " + NaturalSituationReader.HandOverText(situation.handOver) + angle;
     }
     return (situation.weaponGuard ? "handed back: weapon" : "handed back: angle") + angle;
   }
