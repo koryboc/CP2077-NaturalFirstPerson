@@ -17,6 +17,7 @@ public struct NaturalHeadShares {
 public class NaturalHead {
   private let config: wref<NaturalFirstPersonConfig>;
   private let nodShare: Float;
+  private let weaponNodShare: Float;
   private let crouchBendExtra: Float;
 
   private static func HeightRampShare() -> Float = 0.25;
@@ -25,6 +26,7 @@ public class NaturalHead {
     if this.config != config {
       this.config = config;
       this.nodShare = Cast<Float>(config.headNodPercent) / 100.0;
+      this.weaponNodShare = Cast<Float>(config.weaponNodPercent) / 100.0;
       this.crouchBendExtra = Cast<Float>(config.headCrouchBendPercent) / 100.0 - 1.0;
     }
     let unarmedAbove = config.headEyeAbove + (config.headEyeAboveWalking - config.headEyeAbove) * shares.walk;
@@ -37,7 +39,7 @@ public class NaturalHead {
     let bend = 1.0 + this.crouchBendExtra * shares.crouch;
     let down = ClampF(-gazePitch / 80.0, 0.0, 1.0);
     let ahead = config.headEyeAhead + (config.headEyeAheadWalking - config.headEyeAhead) * shares.walk;
-    let nod = Deg2Rad(MinF(gazePitch, 0.0) * this.nodShare);
+    let nod = Deg2Rad(MinF(gazePitch, 0.0) * NaturalHead.Blend(this.nodShare, this.weaponNodShare, shares.weapon));
     let nodCos = CosF(nod);
     let nodSin = SinF(nod);
     let noddedAhead = ahead * nodCos - above * nodSin;

@@ -64,7 +64,7 @@ All of them need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-inp
 | Head Height | 0 meters |
 | Head Share Of Looking Down | 40 percent |
 | Chin Tuck | 0.02 meters |
-| Chin Tuck While Crouching | 0.2 meters |
+| Chin Tuck While Crouching | 0.18 meters |
 | Chin Tuck While Crouch Walking | 0.15 meters |
 | Chin Tuck While Running | 0 meters |
 | Look Reach | 8 degrees |
@@ -73,7 +73,8 @@ All of them need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-inp
 | Head Model With Weapon | Default |
 | --- | --- |
 | Eyes Above Neck | 0.12 meters |
-| Head Height | 0 meters |
+| Head Height | 0.04 meters |
+| Head Share Of Looking Down | 100 percent |
 | Chin Tuck While Crouching | 0.05 meters |
 | Chin Tuck While Crouch Walking | 0.02 meters |
 | Look Reach | 12 degrees |

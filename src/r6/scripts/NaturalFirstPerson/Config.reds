@@ -100,7 +100,7 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.min", "0.0")
   @runtimeProperty("ModSettings.max", "0.25")
   @runtimeProperty("ModSettings.step", "0.005")
-  public let headChinTuckCrouching: Float = 0.2;
+  public let headChinTuckCrouching: Float = 0.18;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Head Model")
@@ -160,7 +160,17 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.min", "-0.10")
   @runtimeProperty("ModSettings.max", "0.10")
   @runtimeProperty("ModSettings.step", "0.005")
-  public let weaponHeadHeight: Float = 0.0;
+  public let weaponHeadHeight: Float = 0.04;
+
+  @runtimeProperty("ModSettings.mod", "Natural First Person")
+  @runtimeProperty("ModSettings.category", "Head Model With Weapon")
+  @runtimeProperty("ModSettings.category.order", "2")
+  @runtimeProperty("ModSettings.displayName", "Head Share Of Looking Down (Percent)")
+  @runtimeProperty("ModSettings.description", "Share of the downward look done by nodding the head. The rest is done by the eyes. Used with a weapon drawn when the body view is on for it.")
+  @runtimeProperty("ModSettings.min", "0")
+  @runtimeProperty("ModSettings.max", "100")
+  @runtimeProperty("ModSettings.step", "5")
+  public let weaponNodPercent: Int32 = 100;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
   @runtimeProperty("ModSettings.category", "Head Model With Weapon")

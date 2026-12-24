@@ -1,7 +1,7 @@
 module NaturalFirstPerson
 
 public class NaturalSavedSettings {
-  private static func CurrentVersion() -> Int32 = 1;
+  private static func CurrentVersion() -> Int32 = 2;
 
   public persistent let saved: Bool;
   public persistent let version: Int32;
@@ -22,6 +22,7 @@ public class NaturalSavedSettings {
   public persistent let headCrouchBendPercent: Int32;
   public persistent let weaponEyeAbove: Float;
   public persistent let weaponHeadHeight: Float;
+  public persistent let weaponNodPercent: Int32;
   public persistent let weaponChinTuckCrouching: Float;
   public persistent let weaponChinTuckCrouchWalking: Float;
   public persistent let weaponLookReach: Float;
@@ -85,6 +86,7 @@ public class NaturalSavedSettings {
     this.headCrouchBendPercent = config.headCrouchBendPercent;
     this.weaponEyeAbove = config.weaponEyeAbove;
     this.weaponHeadHeight = config.weaponHeadHeight;
+    this.weaponNodPercent = config.weaponNodPercent;
     this.weaponChinTuckCrouching = config.weaponChinTuckCrouching;
     this.weaponChinTuckCrouchWalking = config.weaponChinTuckCrouchWalking;
     this.weaponLookReach = config.weaponLookReach;
@@ -147,6 +149,9 @@ public class NaturalSavedSettings {
     config.headCrouchBendPercent = this.headCrouchBendPercent;
     config.weaponEyeAbove = this.weaponEyeAbove;
     config.weaponHeadHeight = this.weaponHeadHeight;
+    if this.version >= 2 {
+      config.weaponNodPercent = this.weaponNodPercent;
+    }
     config.weaponChinTuckCrouching = this.weaponChinTuckCrouching;
     config.weaponChinTuckCrouchWalking = this.weaponChinTuckCrouchWalking;
     config.weaponLookReach = this.weaponLookReach;
