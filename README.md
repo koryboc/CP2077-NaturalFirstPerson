@@ -10,7 +10,7 @@ I used [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/267
 
 It runs on **Cyber Engine Tweaks**, which I never thought was the right home for a mod that moves the camera every single frame. Now it also needs [RED4ext](https://github.com/WopsS/RED4ext), as far as I know only for the height option, which I doubt many people use. Because of that, everyone has to wait for a mod update after each game patch. And I always wanted more settings.
 
-So I wrote my own from scratch. Nothing was carried over from the original. The head model, the way the game's own camera movement gets measured and replaced, free look, the weapon handling and the settings all work differently. It is pure [REDscript](https://github.com/jac3km4/redscript) and needs nothing else, [Mod Settings](https://github.com/jackhumbert/mod_settings), [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) and [Codeware](https://github.com/psiberx/cp2077-codeware) are optional. Since it only relies on the game's own scripting, a game patch is much less likely to break it.
+So I wrote my own from scratch. Nothing was carried over from the original. The head model, the way the game's own camera movement gets measured and replaced, free look, the weapon handling and the settings all work differently. It is pure [REDscript](https://github.com/jac3km4/redscript) and needs nothing else. [Mod Settings](https://github.com/jackhumbert/mod_settings), [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) and [Codeware](https://github.com/psiberx/cp2077-codeware) are optional. Since it only relies on the game's own scripting, a game patch is much less likely to break it.
 
 > **Do not use it together with [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/2675) or similar mods. Remove them before installing this one.**
 
@@ -31,7 +31,7 @@ Install it and look down, the body view needs nothing else. With [Mod Settings](
 
 ### Free look
 
-Free look is off by default, so you need [Mod Settings](https://github.com/jackhumbert/mod_settings) to turn it on and [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) for its hotkey. Turn it on under **Mod Settings > Natural First Person > Free look**, then hold mouse button 4 and move the mouse or right stick.
+Free look is off by default, so you need [Mod Settings](https://github.com/jackhumbert/mod_settings) to turn it on and [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) for its hotkey. Turn it on under **Mod Settings > Natural First Person > Free Look**, then hold mouse button 4 and move the mouse or right stick.
 
 The head turns around the neck, so the view shifts a little to the side, just like when you turn your own head. Without a weapon you can turn up to 90° to each side, with a weapon 60°. The further you turn, the less you can look up or down, and near the limit the movement slows down instead of stopping hard. Let go of the key and the head turns back. A left click stops it immediately. With a weapon drawn the camera only rotates, unless the body view is on for that weapon. While free look is active, mouse and stick only move the head, V's body stays where it is.
 
@@ -134,8 +134,6 @@ All of them need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-inp
 | Toggle Debug HUD | End |
 
 The **Debug HUD** shows a panel on the left side of the screen with what the mod is doing right now. As long as the **Camera** row says **owned**, the mod moves the camera. If it says anything else, **Natural First Person** does nothing at that moment, so any problem you see right then comes from somewhere else, most likely another mod. The row also tells you why the camera was handed back. Third person from other mods is detected by how far the active camera is from V's eyes, which the **Perspective** row shows. When that kicks in, the **Camera** row says **handed back, camera outside the head**.
-
-Changes take effect right away.
 
 ## Requirements
 
