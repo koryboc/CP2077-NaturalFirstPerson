@@ -47,6 +47,7 @@ public struct NaturalSituation {
   public let inScene: Bool;
   public let inVehicle: Bool;
   public let cameraDistance: Float;
+  public let outsideHead: Bool;
 }
 
 public class NaturalSituationReader {
@@ -99,6 +100,7 @@ public class NaturalSituationReader {
     situation.inScene = sceneTier < 1 || sceneTier > 2;
     situation.inVehicle = board.GetInt(states.Vehicle) != 0 || IsDefined(GetMountedVehicle(player));
     situation.cameraDistance = this.CameraDistance();
+    situation.outsideHead = situation.cameraDistance > NaturalSituationReader.OutsideHeadDistance();
     situation.handOver = NaturalSituationReader.HandOverReason(player, board, states, movement, situation);
     if Equals(situation.handOver, NaturalHandOver.None) {
       situation.handOver = NaturalSituationReader.BodyViewOffReason(situation, config);
@@ -269,7 +271,7 @@ public class NaturalSituationReader {
     if NaturalSituationReader.KnockedDown(movement) || board.GetInt(states.Landing) > 1 || StatusEffectSystem.ObjectHasStatusEffectOfType(player, gamedataStatusEffectType.VehicleKnockdown) {
       return NaturalHandOver.KnockedDown;
     }
-    if situation.cameraDistance > NaturalSituationReader.OutsideHeadDistance() {
+    if situation.outsideHead {
       return NaturalHandOver.CameraOutsideHead;
     }
     return NaturalHandOver.None;

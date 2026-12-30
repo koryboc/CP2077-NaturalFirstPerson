@@ -104,7 +104,9 @@ public class NaturalCamera {
       this.headEngaged = false;
       return;
     }
-    if config.fixCameraDrift {
+    if situation.outsideHead || situation.inVehicle {
+      this.mount.ForgetOffset();
+    } else if config.fixCameraDrift {
       this.mount.UndoRestoredOffset();
     }
 

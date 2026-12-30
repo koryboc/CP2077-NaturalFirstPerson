@@ -19,7 +19,7 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.category", "General")
   @runtimeProperty("ModSettings.category.order", "0")
   @runtimeProperty("ModSettings.displayName", "Fix Camera Drift")
-  @runtimeProperty("ModSettings.description", "Resets the camera when a takedown or animation from another mod leaves it shifted or tilted. Turn it on if the camera drifts after such takedowns. It can get in the way of mods that move the first-person camera themselves.")
+  @runtimeProperty("ModSettings.description", "Resets the camera when a takedown or animation from another mod leaves it shifted or tilted. Turn it on if the camera drifts after such takedowns. It does nothing in third person and in vehicles.")
   public let fixCameraDrift: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")

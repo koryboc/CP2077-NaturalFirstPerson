@@ -80,6 +80,10 @@ public class NaturalCameraMount {
     return this.undoCount;
   }
 
+  public func ForgetOffset() -> Void {
+    this.offsetLeft = false;
+  }
+
   public func UndoRestoredOffset() -> Void {
     if !this.offsetLeft || (this.owned && this.applied && this.Holds()) {
       return;
