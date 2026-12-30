@@ -19,7 +19,7 @@ public class NaturalFirstPersonConfig {
   @runtimeProperty("ModSettings.category", "General")
   @runtimeProperty("ModSettings.category.order", "0")
   @runtimeProperty("ModSettings.displayName", "Fix Camera Drift")
-  @runtimeProperty("ModSettings.description", "Resets the camera when a takedown or animation from another mod leaves it shifted or tilted. Turn it on if the camera drifts after such takedowns. It does nothing in third person and in vehicles.")
+  @runtimeProperty("ModSettings.description", "Some takedowns and animations from other mods start before the game reports them, so the mod cannot hand back the camera in time. If they save the camera when they start and restore it when they end, the camera stays shifted or tilted afterwards. With this on, the mod tries to reset the camera when that happens. It can also write to the camera while the body view is not active, so with several mods that move the camera, they can end up fighting over it, which can cause other problems. Only turn it on if you notice the drift, and use it with care.")
   public let fixCameraDrift: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Natural First Person")
