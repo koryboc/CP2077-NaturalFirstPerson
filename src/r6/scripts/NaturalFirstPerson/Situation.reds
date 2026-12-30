@@ -1,5 +1,16 @@
 module NaturalFirstPerson
 
+@if(ModuleExists("ImmersiveThirdPerson"))
+import ImmersiveThirdPerson.ITPApi
+
+enum NaturalPerspective {
+  Unknown = 0,
+  NotReady = 1,
+  FirstPerson = 2,
+  ThirdPerson = 3,
+  Transition = 4
+}
+
 enum NaturalHandOver {
   None = 0,
   NoPlayerState = 1,
@@ -25,7 +36,8 @@ enum NaturalHandOver {
   InCover = 21,
   CarryingBody = 22,
   Workspot = 23,
-  Scene = 24
+  Scene = 24,
+  ThirdPerson = 25
 }
 
 public struct NaturalSituation {
@@ -48,6 +60,8 @@ public struct NaturalSituation {
   public let inVehicle: Bool;
   public let cameraDistance: Float;
   public let outsideHead: Bool;
+  public let perspective: NaturalPerspective;
+  public let thirdPersonReported: Bool;
 }
 
 public class NaturalSituationReader {
@@ -58,6 +72,7 @@ public class NaturalSituationReader {
   private let workspots: ref<WorkspotGameSystem>;
   private let cameras: ref<CameraSystem>;
   private let eyes: wref<FPPCameraComponent>;
+  private let thirdPerson: ref<NaturalThirdPersonApi>;
 
   private static func OutsideHeadDistance() -> Float = 0.5;
 
@@ -100,7 +115,9 @@ public class NaturalSituationReader {
     situation.inScene = sceneTier < 1 || sceneTier > 2;
     situation.inVehicle = board.GetInt(states.Vehicle) != 0 || IsDefined(GetMountedVehicle(player));
     situation.cameraDistance = this.CameraDistance();
-    situation.outsideHead = situation.cameraDistance > NaturalSituationReader.OutsideHeadDistance();
+    situation.perspective = this.thirdPerson.Perspective();
+    situation.thirdPersonReported = Equals(situation.perspective, NaturalPerspective.ThirdPerson) || Equals(situation.perspective, NaturalPerspective.Transition);
+    situation.outsideHead = situation.thirdPersonReported || situation.cameraDistance > NaturalSituationReader.OutsideHeadDistance();
     situation.handOver = NaturalSituationReader.HandOverReason(player, board, states, movement, situation);
     if Equals(situation.handOver, NaturalHandOver.None) {
       situation.handOver = NaturalSituationReader.BodyViewOffReason(situation, config);
@@ -141,6 +158,8 @@ public class NaturalSituationReader {
         return "knocked down";
       case NaturalHandOver.CameraOutsideHead:
         return "camera outside the head";
+      case NaturalHandOver.ThirdPerson:
+        return "third person";
       case NaturalHandOver.Crouching:
         return "crouching";
       case NaturalHandOver.Sprinting:
@@ -217,9 +236,25 @@ public class NaturalSituationReader {
       ArrayPush(states, "in scene");
     }
     rows.List("Player", states);
-    if situation.cameraDistance >= 0.0 {
-      rows.Add("Perspective", "camera " + FloatToStringPrec(situation.cameraDistance, 2) + " m from the eyes");
+    let perspective: array<String>;
+    switch situation.perspective {
+      case NaturalPerspective.NotReady:
+        ArrayPush(perspective, "Immersive Third Person: not ready");
+        break;
+      case NaturalPerspective.FirstPerson:
+        ArrayPush(perspective, "Immersive Third Person: first person");
+        break;
+      case NaturalPerspective.ThirdPerson:
+        ArrayPush(perspective, "Immersive Third Person: third person");
+        break;
+      case NaturalPerspective.Transition:
+        ArrayPush(perspective, "Immersive Third Person: transition");
+        break;
     }
+    if situation.cameraDistance >= 0.0 {
+      ArrayPush(perspective, "camera " + FloatToStringPrec(situation.cameraDistance, 2) + " m from the eyes");
+    }
+    rows.List("Perspective", perspective);
   }
 
   private func TrackWeapon(situation: NaturalSituation, upperBody: Int32, config: ref<NaturalFirstPersonConfig>) -> Bool {
@@ -271,6 +306,9 @@ public class NaturalSituationReader {
     if NaturalSituationReader.KnockedDown(movement) || board.GetInt(states.Landing) > 1 || StatusEffectSystem.ObjectHasStatusEffectOfType(player, gamedataStatusEffectType.VehicleKnockdown) {
       return NaturalHandOver.KnockedDown;
     }
+    if situation.thirdPersonReported {
+      return NaturalHandOver.ThirdPerson;
+    }
     if situation.outsideHead {
       return NaturalHandOver.CameraOutsideHead;
     }
@@ -316,6 +354,7 @@ public class NaturalSituationReader {
     this.workspots = GameInstance.GetWorkspotSystem(game);
     this.cameras = GameInstance.GetCameraSystem(game);
     this.eyes = player.GetFPPCameraComponent();
+    this.thirdPerson = NaturalThirdPersonApi.Create(game);
   }
 
   private func CameraDistance() -> Float {
@@ -354,4 +393,36 @@ public class NaturalSituationReader {
     return movement == EnumInt(gamePSMDetailedLocomotionStates.Knockdown)
       || movement == EnumInt(gamePSMDetailedLocomotionStates.Felled);
   }
+}
+
+@if(ModuleExists("ImmersiveThirdPerson"))
+public class NaturalThirdPersonApi {
+  private let api: wref<ITPApi>;
+
+  public static func Create(game: GameInstance) -> ref<NaturalThirdPersonApi> {
+    let wrapper = new NaturalThirdPersonApi();
+    wrapper.api = ITPApi.Get(game);
+    return wrapper;
+  }
+
+  public func Perspective() -> NaturalPerspective {
+    if !IsDefined(this.api) || !this.api.IsReady() {
+      return NaturalPerspective.NotReady;
+    }
+    switch this.api.PerspectiveMode() {
+      case 1:
+        return NaturalPerspective.ThirdPerson;
+      case 2:
+        return NaturalPerspective.Transition;
+      default:
+        return NaturalPerspective.FirstPerson;
+    }
+  }
+}
+
+@if(!ModuleExists("ImmersiveThirdPerson"))
+public class NaturalThirdPersonApi {
+  public static func Create(game: GameInstance) -> ref<NaturalThirdPersonApi> = new NaturalThirdPersonApi();
+
+  public func Perspective() -> NaturalPerspective = NaturalPerspective.Unknown;
 }
