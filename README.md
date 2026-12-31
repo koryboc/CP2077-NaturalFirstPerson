@@ -10,7 +10,7 @@ I used [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/267
 
 It runs on **Cyber Engine Tweaks**, which I never thought was the right home for a mod that moves the camera every single frame. Now it also needs [RED4ext](https://github.com/WopsS/RED4ext), as far as I know only for the height option, which I doubt many people use. Because of that, everyone has to wait for a mod update after each game patch. And I always wanted more settings.
 
-So I wrote my own from scratch. Nothing was carried over from the original. The head model, the way the game's own camera movement gets measured and replaced, free look, the weapon handling and the settings all work differently. It is pure [REDscript](https://github.com/jac3km4/redscript) and needs nothing else. [Mod Settings](https://github.com/jackhumbert/mod_settings), [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader), [Codeware](https://github.com/psiberx/cp2077-codeware) and [ArchiveXL](https://github.com/psiberx/cp2077-archive-xl) are optional. Since it only relies on the game's own scripting, a game patch is much less likely to break it.
+So I wrote my own from scratch. Nothing was carried over from the original. The head model, the way the game's own camera movement gets measured and replaced, free look, the weapon handling and the settings all work differently. It is pure [REDscript](https://github.com/jac3km4/redscript) and needs nothing else. [Mod Settings](https://github.com/jackhumbert/mod_settings), [ArchiveXL](https://github.com/psiberx/cp2077-archive-xl), [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) and [Codeware](https://github.com/psiberx/cp2077-codeware) are optional. Since it only relies on the game's own scripting, a game patch is much less likely to break it.
 
 > **Do not use it together with [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/2675) or similar mods. Remove them before installing this one.**
 
@@ -142,9 +142,9 @@ The **Debug HUD** shows a panel on the left side of the screen with what the mod
 Optional:
 
 - [Mod Settings](https://github.com/jackhumbert/mod_settings) for the settings menu. Without it, your values from the last save are used, or the defaults above.
+- [ArchiveXL](https://github.com/psiberx/cp2077-archive-xl) for the texts in the settings menu. Without it, the menu shows the text keys instead.
 - [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) for the hotkeys. Without it, there are no hotkeys.
 - [Codeware](https://github.com/psiberx/cp2077-codeware), only needed for the **Debug HUD**.
-- [ArchiveXL](https://github.com/psiberx/cp2077-archive-xl) for the texts in the settings menu. Without it, the menu shows the text keys instead.
 
 ## Installation
 
