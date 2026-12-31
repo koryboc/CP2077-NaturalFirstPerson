@@ -10,7 +10,7 @@ public class NaturalInput {
   private let stickInvertX: Bool;
   private let stickInvertY: Bool;
 
-  public static func CameraActions() -> array<CName> {
+  public static func FreeLookActions() -> array<CName> {
     return [
       n"CameraMouseX",
       n"CameraMouseY",
@@ -80,13 +80,13 @@ public class NaturalInput {
 }
 
 @addField(PlayerPuppet)
-public let nfpSystem: wref<NaturalFirstPersonSystem>;
+public let naturalFirstPersonSystem: wref<NaturalFirstPersonSystem>;
 
 @wrapMethod(PlayerPuppet)
 protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsumer) -> Bool {
-  let system = this.nfpSystem;
+  let system = this.naturalFirstPersonSystem;
   if IsDefined(system) {
-    system.OnCameraAction(this, action, consumer);
+    system.OnFreeLookAction(this, action, consumer);
   }
   return wrappedMethod(action, consumer);
 }

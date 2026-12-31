@@ -1,6 +1,9 @@
 module NaturalFirstPerson
 
 public class NaturalFreeLook {
+  private let config: wref<NaturalFirstPersonConfig>;
+  private let mouseScale: Float;
+  private let deadzone: Float;
   private let engaged: Bool;
   private let returning: Bool;
   private let pending: Bool;
@@ -103,9 +106,14 @@ public class NaturalFreeLook {
   }
 
   public func ApplyInput(input: ref<NaturalInput>, delta: Float, zoom: Float, config: ref<NaturalFirstPersonConfig>, wielding: Bool) -> Void {
-    let mouseScale = NaturalFreeLook.MouseDegreesPerCount() * Cast<Float>(config.freeLookMouseSensitivity) / 100.0 / zoom;
+    if this.config != config {
+      this.config = config;
+      this.mouseScale = NaturalFreeLook.MouseDegreesPerCount() * Cast<Float>(config.freeLookMouseSensitivity) / 100.0;
+      this.deadzone = Cast<Float>(config.freeLookStickDeadzonePercent) / 100.0;
+    }
+    let mouseScale = this.mouseScale / zoom;
     let stickScale = config.freeLookStickSpeed * delta;
-    let deadzone = Cast<Float>(config.freeLookStickDeadzonePercent) / 100.0;
+    let deadzone = this.deadzone;
     let turnInput = -input.MouseTurn() * mouseScale - this.ApplyDeadzone(input.StickTurn(), deadzone) * stickScale;
     let pitchInput = input.MousePitch() * mouseScale + this.ApplyDeadzone(input.StickPitch(), deadzone) * stickScale;
     input.ClearMouse();

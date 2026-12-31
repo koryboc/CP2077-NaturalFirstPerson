@@ -7,7 +7,6 @@ public class NaturalEngineEye {
   private let forwardAtFullDown: array<Float>;
   private let dropFovRange: Float;
 
-  private static func PitchLimit() -> Float = 80.0;
   private static func NodeSpacing() -> Float = 5.0;
   private static func BackPerDegreeUp() -> Float = 0.004414;
   private static func DropFovStart() -> Float = 51.006;
@@ -25,7 +24,7 @@ public class NaturalEngineEye {
   }
 
   public func Offset(pitch: Float, verticalFov: Float) -> NaturalPlaneOffset {
-    let limit = NaturalEngineEye.PitchLimit();
+    let limit = NaturalMath.PitchLimit();
     let angle = ClampF(pitch, -limit, limit);
     if angle >= 0.0 {
       return NaturalPlaneOffset(-NaturalEngineEye.BackPerDegreeUp() * angle, this.Smooth(false, angle));

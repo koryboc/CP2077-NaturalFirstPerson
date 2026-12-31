@@ -18,6 +18,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
   private let inMenu: Bool;
   private let inPhotoMode: Bool;
   private let toggledOff: Bool;
+  private let shutDown: Bool;
   private let lastDebugSetting: Bool;
   private let debugVisible: Bool;
   private let lastTime: Float;
@@ -54,9 +55,9 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
 
   public func OnPlayerAttached(player: ref<PlayerPuppet>) -> Void {
     this.player = player;
-    player.nfpSystem = this;
+    player.naturalFirstPersonSystem = this;
     this.ReadConfig();
-    for action in NaturalInput.CameraActions() {
+    for action in NaturalInput.FreeLookActions() {
       player.UnregisterInputListener(player, action);
       player.RegisterInputListener(player, action);
     }
@@ -89,7 +90,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
   public func OnPlayerDetached(player: ref<PlayerPuppet>) -> Void {
     if IsDefined(player) {
       player.UnregisterInputListener(this);
-      player.nfpSystem = null;
+      player.naturalFirstPersonSystem = null;
     }
     let blackboards = GameInstance.GetBlackboardSystem(this.GetGameInstance());
     if IsDefined(this.menuListener) {
@@ -133,11 +134,15 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
       this.Disable();
     }
     this.debug.Event(this.toggledOff ? "toggle: off" : "toggle: on");
-    this.Notify(this.toggledOff ? "Natural First Person: off" : "Natural First Person: on");
+    if this.toggledOff {
+      this.Notify(n"NaturalFirstPerson-Notify-Off", "Natural First Person: off");
+    } else {
+      this.Notify(n"NaturalFirstPerson-Notify-On", "Natural First Person: on");
+    }
   }
 
   private func OnFreeLookKey(action: ListenerAction) -> Void {
-    if !this.IsEnabled() || !this.config.freeLookEnabled {
+    if !this.IsEnabled() || !this.config.freeLookEnabled || this.inMenu || this.inPhotoMode {
       return;
     }
     let type = ListenerAction.GetType(action);
@@ -158,7 +163,7 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     }
   }
 
-  public func OnCameraAction(player: ref<PlayerPuppet>, action: ListenerAction, consumer: ListenerActionConsumer) -> Void {
+  public func OnFreeLookAction(player: ref<PlayerPuppet>, action: ListenerAction, consumer: ListenerActionConsumer) -> Void {
     if player != this.player || !this.IsEnabled() {
       return;
     }
@@ -181,12 +186,18 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
 
   protected cb func OnMenuChanged(inMenu: Bool) -> Bool {
     this.inMenu = inMenu;
+    if inMenu {
+      this.Pause();
+    }
     this.debug.Event(inMenu ? "menu opened" : "menu closed");
     return false;
   }
 
   protected cb func OnPhotoModeChanged(active: Bool) -> Bool {
     this.inPhotoMode = active;
+    if active {
+      this.Pause();
+    }
     this.debug.Event(active ? "photo mode on" : "photo mode off");
     return false;
   }
@@ -217,12 +228,13 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     this.lastTime = now;
 
     if !this.IsEnabled() {
-      this.Disable();
+      if !this.shutDown {
+        this.Disable();
+      }
       return;
     }
+    this.shutDown = false;
     if this.inMenu || this.inPhotoMode {
-      this.camera.Pause();
-      this.input.Clear();
       return;
     }
 
@@ -256,6 +268,12 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
   private func Disable() -> Void {
     this.camera.Shutdown();
     this.situationReader.Reset();
+    this.input.Clear();
+    this.shutDown = true;
+  }
+
+  private func Pause() -> Void {
+    this.camera.Pause();
     this.input.Clear();
   }
 
@@ -312,10 +330,15 @@ public class NaturalFirstPersonSystem extends ScriptableSystem {
     return this.config.enabled && !this.toggledOff;
   }
 
-  private func Notify(text: String) -> Void {
-    if IsDefined(this.player) {
-      this.player.SetWarningMessage(text);
+  private func Notify(key: CName, fallback: String) -> Void {
+    if !IsDefined(this.player) {
+      return;
     }
+    let text = GetLocalizedTextByKey(key);
+    if StrLen(text) == 0 || Equals(text, NameToString(key)) {
+      text = fallback;
+    }
+    this.player.SetWarningMessage(text);
   }
 
   private func Now() -> Float {

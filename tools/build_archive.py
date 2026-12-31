@@ -73,7 +73,7 @@ def localization_xl(languages: list[str]) -> str:
 def find_wolvenkit(given: str | None) -> list[str]:
     value = given or os.environ.get("WOLVENKIT_CLI")
     if not value:
-        sys.exit("WolvenKit console not given. Pass its folder or executable, or set WOLVENKIT_CLI (see README.md, Building).")
+        sys.exit("WolvenKit console not given. Pass its folder or executable, or set WOLVENKIT_CLI (see README.md, Development).")
     path = Path(value).expanduser().resolve()
     if path.is_dir():
         names = ["WolvenKit.CLI.exe", "WolvenKit.CLI.dll"] if os.name == "nt" else ["WolvenKit.CLI", "WolvenKit.CLI.dll"]

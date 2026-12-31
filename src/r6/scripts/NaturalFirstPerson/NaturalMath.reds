@@ -6,6 +6,8 @@ public struct NaturalPlaneOffset {
 }
 
 public abstract class NaturalMath {
+  public static func PitchLimit() -> Float = 80.0;
+
   public static func SmoothRamp(value: Float) -> Float {
     let t = ClampF(value, 0.0, 1.0);
     return t * t * (3.0 - 2.0 * t);

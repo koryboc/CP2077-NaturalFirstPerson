@@ -37,7 +37,7 @@ public class NaturalHead {
     let lookReach = NaturalHead.Blend(config.headLookReach, config.weaponLookReach, shares.weapon);
 
     let bend = 1.0 + this.crouchBendExtra * shares.crouch;
-    let down = ClampF(-gazePitch / 80.0, 0.0, 1.0);
+    let down = ClampF(-gazePitch / NaturalMath.PitchLimit(), 0.0, 1.0);
     let ahead = config.headEyeAhead + (config.headEyeAheadWalking - config.headEyeAhead) * shares.walk;
     let nod = Deg2Rad(MinF(gazePitch, 0.0) * NaturalHead.Blend(this.nodShare, this.weaponNodShare, shares.weapon));
     let nodCos = CosF(nod);

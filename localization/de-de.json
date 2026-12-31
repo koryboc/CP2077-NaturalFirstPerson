@@ -5,6 +5,8 @@
   "NaturalFirstPerson-Setting-enabled-Description": "Schaltet alle Funktionen ein oder aus.",
   "NaturalFirstPerson-Setting-naturalFirstPersonToggle": "Mod umschalten",
   "NaturalFirstPerson-Setting-naturalFirstPersonToggle-Description": "Benötigt Input Loader. Schaltet alle Funktionen bis zum nächsten Spielstart aus und wieder ein. Wirkt nur, wenn sie oben aktiviert sind.",
+  "NaturalFirstPerson-Notify-On": "Natural First Person: an",
+  "NaturalFirstPerson-Notify-Off": "Natural First Person: aus",
   "NaturalFirstPerson-Setting-fixCameraDrift": "Kameraversatz beheben",
   "NaturalFirstPerson-Setting-fixCameraDrift-Description": "Manche Takedowns und Animationen aus anderen Mods starten, bevor das Spiel sie meldet. Die Kamera geht dann nicht rechtzeitig ans Spiel zurück. Speichert so eine Animation beim Start die Kameraposition und stellt sie am Ende wieder her, bleibt die Kamera danach verschoben oder schief. Ist diese Einstellung an, wird die Kamera in diesem Fall nach Möglichkeit zurückgesetzt. Dafür wird auch dann auf die Kamera zugegriffen, wenn die Körperansicht nicht aktiv ist. Bewegen mehrere Mods die Kamera, können sie sich dabei gegenseitig stören, was zu anderen Problemen führen kann. Nur einschalten, wenn der Versatz auftritt, und mit Vorsicht verwenden.",
   "NaturalFirstPerson-Category-HeadModel": "Kopfmodell",

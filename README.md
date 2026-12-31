@@ -10,7 +10,7 @@ I used [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/267
 
 It runs on **Cyber Engine Tweaks**, which I never thought was the right home for a mod that moves the camera every single frame. Now it also needs [RED4ext](https://github.com/WopsS/RED4ext), as far as I know only for the height option, which I doubt many people use. Because of that, everyone has to wait for a mod update after each game patch. And I always wanted more settings.
 
-So I wrote my own from scratch. Nothing was carried over from the original. The head model, the way the game's own camera movement gets measured and replaced, free look, the weapon handling and the settings all work differently. It is pure [REDscript](https://github.com/jac3km4/redscript) and needs nothing else. [Mod Settings](https://github.com/jackhumbert/mod_settings), [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) and [Codeware](https://github.com/psiberx/cp2077-codeware) are optional. Since it only relies on the game's own scripting, a game patch is much less likely to break it.
+So I wrote my own from scratch. Nothing was carried over from the original. The head model, the way the game's own camera movement gets measured and replaced, free look, the weapon handling and the settings all work differently. It is pure [REDscript](https://github.com/jac3km4/redscript) and needs nothing else. [Mod Settings](https://github.com/jackhumbert/mod_settings), [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader), [Codeware](https://github.com/psiberx/cp2077-codeware) and [ArchiveXL](https://github.com/psiberx/cp2077-archive-xl) are optional. Since it only relies on the game's own scripting, a game patch is much less likely to break it.
 
 > **Do not use it together with [Immersive First Person](https://www.nexusmods.com/cyberpunk2077/mods/2675) or similar mods. Remove them before installing this one.**
 
@@ -18,7 +18,7 @@ So I wrote my own from scratch. Nothing was carried over from the original. The 
 
 - The mod only kicks in when you look down far on purpose, from 40 degrees by default. The rest of the time it leaves the camera to the game.
 - Looking down nods the head around the neck instead of only turning the camera, and the eyes reach a little further down. Crouching bends a bit more. All of it can be tuned in the settings.
-- The game itself pushes the camera forward when you look down, more so at a high FOV. I measured how much at FOV 70 to 120, and the mod accounts for it, so the view moves smoothly at any FOV. The defaults work well from about 50 to 130. Below 70 or above 120 you may still have to adjust a few head model settings to avoid clipping, the defaults can't cover every FOV.
+- The game itself pushes the camera forward when you look down, more so at a high FOV. I measured how much at FOV 70 to 120, and the mod accounts for it, so the view moves smoothly at any FOV. The defaults work well from about 50 to 130. Outside that range you may have to adjust a few head model settings to avoid clipping, since the defaults can't cover every FOV.
 - When you draw a weapon, the camera goes straight back to the game, so aiming isn't affected. Holster it and the body view fades back in. You can keep the body view with ranged or melee weapons in the settings.
 - While running, the view moves slightly forward so you don't look into the body.
 - In scenes, vehicles, on ladders, while swimming, during takedowns, when you control a camera or device, in third person from mods that use their own camera, and in a few other situations, the mod leaves the camera alone. Menus and photo mode pause it.
@@ -27,7 +27,7 @@ So I wrote my own from scratch. Nothing was carried over from the original. The 
 
 ## Usage
 
-Install it and look down, the body view needs nothing else. With [Mod Settings](https://github.com/jackhumbert/mod_settings) installed, all settings are under **Mod Settings > Natural First Person** and take effect right away. Without it, the mod uses the values from your last save made with Mod Settings, or the defaults. The hotkeys need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader).
+Install it and look down. The body view needs nothing else. With [Mod Settings](https://github.com/jackhumbert/mod_settings) installed, all settings are under **Mod Settings > Natural First Person** and take effect right away. Without it, the mod uses the values from your last save made with Mod Settings, or the defaults. The hotkeys need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader).
 
 ### Free look
 
@@ -133,7 +133,7 @@ All of them need [Input Loader](https://github.com/jackhumbert/cyberpunk2077-inp
 | Debug Hotkey | off |
 | Toggle Debug HUD | End |
 
-The **Debug HUD** shows a panel on the left side of the screen with what the mod is doing right now. As long as the **Camera** row says **owned**, the mod moves the camera. If it says anything else, **Natural First Person** does nothing at that moment, so any problem you see right then comes from somewhere else, most likely another mod. The row also tells you why the camera was handed back. Third person from other mods is detected by how far the active camera is from V's eyes, which the **Perspective** row shows. When that kicks in, the **Camera** row says **handed back, camera outside the head**.
+The **Debug HUD** shows a panel on the left side of the screen with what the mod is doing right now. As long as the **Camera** row says **owned**, the mod moves the camera. If it says anything else, **Natural First Person** does nothing at that moment, so any problem you see right then comes from somewhere else, most likely another mod. The row also tells you why the camera was handed back. Third person from other mods is detected by how far the active camera is from V's eyes. If **Immersive Third Person** is installed, the mod also asks it directly. The **Perspective** row shows both. When **Immersive Third Person** reports third person, the **Camera** row says **handed back, third person**, otherwise **handed back, camera outside the head**.
 
 ## Requirements
 
@@ -152,7 +152,7 @@ Optional:
 2. Extract the `archive` and `r6` folders into your game directory.
 3. Start the game.
 
-### Making changes
+## Development
 
 - **Settings:** each setting is a field with `@runtimeProperty` attributes in `Config.reds`. Code that uses [Mod Settings](https://github.com/jackhumbert/mod_settings) or [Codeware](https://github.com/psiberx/cp2077-codeware) is wrapped in `@if(ModuleExists(...))`, so the mod compiles with or without them.
 - **Hotkeys:** a key property in `Config.reds` needs the same name as the `overridableUI` attribute of its button in `src/r6/input/NaturalFirstPerson.xml`.
@@ -167,7 +167,7 @@ Optional:
 If you report a problem, please include:
 
 - Game version and mod version.
-- What you did and what you expected, a screenshot with the **Debug HUD** on helps a lot.
+- What you did and what you expected. A screenshot with the **Debug HUD** on helps a lot.
 - These log files:
   ```
   <GameDir>\r6\logs\redscript_rCURRENT.log
