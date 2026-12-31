@@ -1,0 +1,4 @@
+localization:
+  onscreens:
+    en-us: naturalfirstperson\localization\en-us.json
+    de-de: naturalfirstperson\localization\de-de.json

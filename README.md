@@ -144,17 +144,23 @@ Optional:
 - [Mod Settings](https://github.com/jackhumbert/mod_settings) for the settings menu. Without it, your values from the last save are used, or the defaults above.
 - [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) for the hotkeys. Without it, there are no hotkeys.
 - [Codeware](https://github.com/psiberx/cp2077-codeware), only needed for the **Debug HUD**.
+- [ArchiveXL](https://github.com/psiberx/cp2077-archive-xl) for the texts in the settings menu. Without it, the menu shows the text keys instead.
 
 ## Installation
 
 1. Install the requirements you want.
-2. Extract the `r6` folder into your game directory.
+2. Extract the `archive` and `r6` folders into your game directory.
 3. Start the game.
 
 ### Making changes
 
 - **Settings:** each setting is a field with `@runtimeProperty` attributes in `Config.reds`. Code that uses [Mod Settings](https://github.com/jackhumbert/mod_settings) or [Codeware](https://github.com/psiberx/cp2077-codeware) is wrapped in `@if(ModuleExists(...))`, so the mod compiles with or without them.
 - **Hotkeys:** a key property in `Config.reds` needs the same name as the `overridableUI` attribute of its button in `src/r6/input/NaturalFirstPerson.xml`.
+- **Texts:** the settings in `Config.reds` only hold text keys like `NaturalFirstPerson-Setting-enabled`. The texts themselves are in `localization/`, one file per language, `en-us.json` is the base. `tools/build_archive.py` turns them into `src/archive/pc/mod/NaturalFirstPerson.archive` and its `.archive.xl` for [ArchiveXL](https://github.com/psiberx/cp2077-archive-xl). It needs Python 3.10 or newer and the WolvenKit console, given as its argument or in the environment variable `WOLVENKIT_CLI`:
+  ```
+  python3 tools/build_archive.py <WolvenKit console folder>
+  ```
+  The script stops if a key used in the scripts is missing in `en-us.json`. Languages without a file, and texts missing in a language, fall back to English.
 
 ## Troubleshooting
 
